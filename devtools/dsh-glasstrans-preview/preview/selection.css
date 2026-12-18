@@ -1,0 +1,477 @@
+/*
+ * Demonstration page for the selection translation card. The page is only a
+ * reading surface: the card itself is rendered by the real content.js.
+ */
+:root {
+  --preview-paper: #f4f0e7;
+  --preview-ink: #18202b;
+  --preview-muted: #647081;
+  --preview-line: rgba(24, 32, 43, 0.12);
+  --preview-accent: #b96424;
+}
+
+html {
+  background: var(--preview-paper) !important;
+}
+
+body.preview-selection {
+  display: block !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  margin: 0 !important;
+  padding: 96px 24px 72px !important;
+  color: var(--preview-ink);
+  background:
+    radial-gradient(900px 520px at 82% -8%, #fff7e9 0%, transparent 64%),
+    radial-gradient(760px 560px at -12% 88%, #e8eef8 0%, transparent 62%),
+    var(--preview-paper) !important;
+  font-family:
+    "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
+body.preview-selection::before {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(rgba(24, 32, 43, 0.055) 1px, transparent 1px);
+  background-size: 22px 22px;
+  content: "";
+  mask-image: linear-gradient(to bottom, transparent 4%, #000 24%, #000 72%, transparent 96%);
+  pointer-events: none;
+}
+
+body.preview-selection .preview-bar {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  left: 14px;
+  z-index: 2147483646;
+  width: auto;
+  max-width: 760px;
+  min-height: 36px;
+  margin-inline: auto;
+  padding: 7px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(8, 12, 20, 0.82);
+  box-shadow:
+    0 18px 44px rgba(8, 12, 20, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+.demo-shell {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 100%);
+  margin: 0 auto;
+}
+
+.demo-hero {
+  padding: 10px 2px 44px;
+  border-bottom: 1px solid var(--preview-line);
+}
+
+.demo-kicker {
+  margin: 0 0 20px;
+  color: var(--preview-accent);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.demo-hero h1 {
+  max-width: 660px;
+  margin: 0;
+  color: #141b25;
+  font-size: clamp(42px, 7vw, 68px);
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.demo-lede {
+  max-width: 620px;
+  margin: 24px 0 0;
+  color: #3e4856;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.demo-button {
+  padding: 11px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: #161d27;
+  box-shadow:
+    0 12px 28px rgba(22, 29, 39, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.demo-button:hover {
+  background: #232e3d;
+  transform: translateY(-1px);
+}
+
+.demo-button:active {
+  transform: translateY(0);
+}
+
+.demo-button:focus-visible {
+  outline: 2px solid rgba(185, 100, 36, 0.65);
+  outline-offset: 3px;
+}
+
+.demo-button:disabled {
+  cursor: wait;
+  opacity: 0.56;
+  transform: none;
+}
+
+.demo-hint {
+  color: var(--preview-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.demo-article {
+  padding: 40px 2px 12px;
+}
+
+.demo-overline {
+  margin: 0 0 16px !important;
+  color: var(--preview-muted) !important;
+  font-size: 11px !important;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.5 !important;
+  text-transform: uppercase;
+}
+
+.demo-article p {
+  margin: 0 0 24px;
+  color: #2c3746;
+  font-size: 18px;
+  line-height: 1.9;
+}
+
+.demo-article code {
+  padding: 2px 6px;
+  border: 1px solid rgba(24, 32, 43, 0.1);
+  border-radius: 6px;
+  background: rgba(24, 32, 43, 0.045);
+  color: #283445;
+  font-family: "SF Mono", "JetBrains Mono", Menlo, monospace;
+  font-size: 0.86em;
+}
+
+.demo-target {
+  max-width: 700px;
+  margin: 0 0 32px !important;
+  color: #131b25 !important;
+  font-size: 25px !important;
+  font-weight: 520;
+  letter-spacing: -0.02em;
+  line-height: 1.48 !important;
+}
+
+.demo-word {
+  padding: 0 3px;
+  border-radius: 5px;
+  background: rgba(255, 122, 24, 0.14);
+  color: #b45309;
+  font-weight: 600;
+}
+
+.demo-article p::selection,
+.demo-target::selection {
+  background: rgba(240, 173, 86, 0.42);
+}
+
+@media (max-width: 560px) {
+  body.preview-selection {
+    padding: 86px 16px 48px !important;
+  }
+
+  .demo-hero {
+    padding-bottom: 34px;
+  }
+
+  .demo-hero h1 {
+    font-size: 40px;
+  }
+
+  .demo-article {
+    padding-top: 32px;
+  }
+
+  .demo-article p {
+    font-size: 17px;
+  }
+
+  .demo-target {
+    font-size: 22px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-button {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Selection glass tuner (preview only)                                       */
+/* -------------------------------------------------------------------------- */
+
+.glass-tuner-root {
+  font-family:
+    "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.glass-tuner {
+  box-sizing: border-box;
+  position: fixed;
+  top: 58px;
+  right: 14px;
+  z-index: 2147483640;
+  width: min(290px, calc(100vw - 28px));
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  padding: 12px 13px 11px;
+  border: 1px solid rgba(15, 23, 35, 0.1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.93);
+  box-shadow:
+    0 18px 48px rgba(18, 28, 44, 0.18),
+    0 2px 8px rgba(18, 28, 44, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  color: #18202b;
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass-tuner.is-collapsed {
+  display: none;
+}
+
+.glass-tuner-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.glass-tuner-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.glass-tuner-kicker {
+  color: rgba(24, 32, 43, 0.46);
+  font-size: 7.5px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+
+.glass-tuner-head strong {
+  font-size: 13px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+.glass-tuner-close,
+.glass-tuner-reset,
+.glass-tuner-toggle {
+  border: 1px solid rgba(15, 23, 35, 0.1);
+  background: rgba(255, 255, 255, 0.8);
+  color: rgba(24, 32, 43, 0.68);
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.glass-tuner-close {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 9px;
+}
+
+.glass-tuner-close:hover,
+.glass-tuner-reset:hover,
+.glass-tuner-toggle:hover {
+  border-color: rgba(15, 23, 35, 0.2);
+  background: #fff;
+  color: #111827;
+}
+
+.glass-tuner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.tuner-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tuner-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  color: #5d6977;
+  font-size: 9px;
+  font-weight: 520;
+  letter-spacing: 0.01em;
+}
+
+.tuner-value {
+  color: #111827;
+  font-size: 10px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tuner-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #0a84ff 0%,
+    #49a6ff var(--pct, 50%),
+    rgba(24, 32, 43, 0.12) var(--pct, 50%),
+    rgba(24, 32, 43, 0.12) 100%
+  );
+}
+
+.tuner-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -6px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 2px 6px rgba(18, 28, 44, 0.28),
+    0 0 0 1px rgba(18, 28, 44, 0.08);
+}
+
+.tuner-range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px rgba(10, 132, 255, 0.22),
+    0 2px 6px rgba(18, 28, 44, 0.28);
+}
+
+.tuner-range::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(24, 32, 43, 0.12);
+}
+
+.tuner-range::-moz-range-progress {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0a84ff, #49a6ff);
+}
+
+.tuner-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 2px 6px rgba(18, 28, 44, 0.28),
+    0 0 0 1px rgba(18, 28, 44, 0.08);
+}
+
+.glass-tuner-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(24, 32, 43, 0.08);
+  color: rgba(24, 32, 43, 0.48);
+  font-size: 8.5px;
+  line-height: 1.4;
+}
+
+.glass-tuner-reset {
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 9px;
+}
+
+.glass-tuner-toggle {
+  position: fixed;
+  top: 58px;
+  right: 14px;
+  z-index: 2147483640;
+  display: none;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(18, 28, 44, 0.16);
+  font-size: 10px;
+  font-weight: 560;
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+.glass-tuner-toggle.is-visible {
+  display: inline-flex;
+}

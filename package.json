@@ -1,0 +1,13 @@
+{
+  "name": "glasstrans",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "zip": "cd dist && zip -r ../glasstrans.zip ."
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

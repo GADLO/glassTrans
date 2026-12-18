@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>glassTrans · 划词卡片预览</title>
+  </head>
+  <body class="preview-selection">
+    <main class="demo-shell">
+      <header class="demo-hero">
+        <p class="demo-kicker">glassTrans / selection card</p>
+        <h1>Read without interruption.</h1>
+        <p class="demo-lede">
+          选中下面任意一段文字，把鼠标移到「译」按钮上，译文卡片会自动出现；点击卡片外或按 Esc 可收起。
+        </p>
+        <div class="demo-actions">
+          <button class="demo-button" id="demoSelect" type="button">演示划词卡片</button>
+          <button class="demo-button" id="demoDict" type="button">演示词典卡片</button>
+          <span class="demo-hint">也可以直接拖选正文里的英文。</span>
+        </div>
+      </header>
+
+      <article class="demo-article">
+        <p class="demo-overline">A quieter reading surface</p>
+        <p class="demo-target" id="demoTarget">
+          The best interfaces disappear. They leave only the thing you wanted to do.
+        </p>
+        <p>
+          Try selecting <span class="demo-word" id="demoWord">quick</span> to see the DeepSeek
+          dictionary card: Chinese + English definitions, other forms, a short English summary,
+          example sentences, clickable synonyms and pronunciation buttons.
+        </p>
+        <p>
+          When a translation arrives, it should feel like turning a page rather than leaving one. The
+          original sentence stays where it is, and the glass surface holds the meaning close by.
+        </p>
+        <p>
+          This page runs the built content script (<code>dist/content.js</code>). A selected sentence raises
+          the small 「译」 button; holding the pointer there, or clicking it, opens the result card. Selection
+          mock data simulates DeepSeek so short words show the dictionary layout and sentences show a
+          translation.
+        </p>
+        <p>
+          Edit <code>content.css</code> or <code>content.js</code> and keep <code>npm run watch</code> running
+          (or run <code>npm run build</code>): the preview reloads when <code>dist/content.js</code> changes.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,3 @@
+- insert:
+    - id: glasstrans-live-preview
+      name: '@local/glasstrans-live-preview'

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>glassTrans 隐私政策</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: rgba(248, 251, 255, 0.95);
+        --soft: rgba(228, 238, 251, 0.66);
+        --faint: rgba(221, 233, 249, 0.4);
+        --line: rgba(255, 255, 255, 0.085);
+        --accent: #b9e3ff;
+        font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+          "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        overflow-x: hidden;
+        background:
+          radial-gradient(ellipse 75% 42% at 20% -8%, rgba(64, 118, 178, 0.18), transparent 65%),
+          radial-gradient(ellipse 55% 40% at 92% 28%, rgba(94, 82, 170, 0.1), transparent 68%),
+          linear-gradient(180deg, #0a0d14, #07090e 60%, #090c12);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .shell {
+        width: min(820px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 52px 0 70px;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+      }
+
+      .brand-name {
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+
+      .badge {
+        padding: 5px 10px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--faint);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+      }
+
+      .hero {
+        padding: 54px 0 32px;
+      }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        color: rgba(178, 222, 255, 0.5);
+        font-size: 9px;
+        font-weight: 650;
+        letter-spacing: 0.2em;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(34px, 5vw, 48px);
+        font-weight: 580;
+        line-height: 1.16;
+        letter-spacing: -0.045em;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(214, 229, 247, 0.62));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .lede {
+        max-width: 680px;
+        margin: 18px 0 0;
+        color: var(--soft);
+        font-size: 13px;
+        line-height: 1.85;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 22px;
+      }
+
+      .meta span {
+        padding: 5px 10px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.025);
+        color: var(--faint);
+        font-size: 9px;
+      }
+
+      .card {
+        margin-top: 18px;
+        padding: 30px 32px;
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        background:
+          linear-gradient(152deg, rgba(29, 34, 45, 0.62), rgba(12, 15, 22, 0.72));
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.07),
+          0 24px 60px rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(28px) saturate(140%);
+        -webkit-backdrop-filter: blur(28px) saturate(140%);
+      }
+
+      .card h2 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 14px;
+        font-size: 15px;
+        font-weight: 610;
+        letter-spacing: -0.01em;
+      }
+
+      .index {
+        color: rgba(170, 219, 255, 0.36);
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+      }
+
+      .card p {
+        margin: 0 0 12px;
+        color: var(--soft);
+        font-size: 12px;
+        line-height: 1.85;
+      }
+
+      .card p:last-child {
+        margin-bottom: 0;
+      }
+
+      .card ul {
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .card li {
+        position: relative;
+        margin-bottom: 10px;
+        padding-left: 17px;
+        color: var(--soft);
+        font-size: 12px;
+        line-height: 1.75;
+      }
+
+      .card li:last-child {
+        margin-bottom: 0;
+      }
+
+      .card li::before {
+        position: absolute;
+        top: 8px;
+        left: 1px;
+        width: 4px;
+        height: 4px;
+        content: "";
+        border-radius: 50%;
+        background: rgba(167, 218, 255, 0.55);
+        box-shadow: 0 0 7px rgba(135, 205, 255, 0.32);
+      }
+
+      strong {
+        color: rgba(247, 251, 255, 0.9);
+        font-weight: 580;
+      }
+
+      code {
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.055);
+        color: rgba(198, 229, 255, 0.75);
+        font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+        font-size: 10.5px;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(172, 222, 255, 0.18);
+      }
+
+      a:hover {
+        border-bottom-color: rgba(172, 222, 255, 0.45);
+      }
+
+      .divider {
+        height: 1px;
+        margin: 36px 0;
+        background: linear-gradient(90deg, transparent, var(--line) 14%, var(--line) 86%, transparent);
+      }
+
+      .summary {
+        color: var(--faint);
+        font-size: 11px;
+        line-height: 1.9;
+      }
+
+      .summary h2 {
+        margin: 0 0 12px;
+        color: var(--soft);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding-top: 30px;
+        color: rgba(220, 233, 249, 0.24);
+        font-size: 9px;
+      }
+
+      @media (max-width: 620px) {
+        .shell {
+          width: calc(100% - 28px);
+          padding-top: 30px;
+        }
+
+        .hero {
+          padding: 40px 0 24px;
+        }
+
+        .card {
+          padding: 24px 20px;
+          border-radius: 22px;
+        }
+
+        footer {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 7px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="top">
+        <div class="brand">
+          <img src="data:image/png;base64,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" alt="glassTrans" />
+          <span class="brand-name">glassTrans</span>
+        </div>
+        <span class="badge">PRIVACY · v1.0</span>
+      </header>
+
+      <section class="hero">
+        <p class="eyebrow">PRIVACY POLICY</p>
+        <h1>隐私政策</h1>
+        <p class="lede">
+          glassTrans 是一款浏览器翻译扩展。我们尽量少收集、少存储、少打扰：没有账号体系，没有开发者服务器，没有广告与分析追踪。翻译文本只发送到你当前选择的翻译服务。
+        </p>
+        <div class="meta">
+          <span>生效日期：2026 年 12 月 12 日</span>
+          <span>适用版本：glassTrans 1.0</span>
+          <span>Manifest V3</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="index">01</span>我们处理哪些数据</h2>
+        <ul>
+          <li>
+            <strong>待翻译文本。</strong>当你在弹窗输入文字或选中网页文字时，文本会由扩展后台发送到你选择的翻译引擎，以完成翻译。划词模式默认在选中文字后显示「译」卡片，只有悬停或点击卡片时才发送文本；你也可以在设置中切换为“选中后自动翻译”。
+          </li>
+          <li>
+            <strong>翻译结果。</strong>译文只显示在当前弹窗或当前网页的翻译气泡中。扩展不会将译文上传到开发者服务器。
+          </li>
+          <li>
+            <strong>设置与偏好。</strong>目标语言、翻译引擎、DeepSeek 模型、OpenAI 兼容接口的 Base URL 与模型名保存在浏览器本地的
+            <code>chrome.storage.local</code>。
+          </li>
+          <li>
+            <strong>API Key。</strong>DeepL、DeepSeek 与 OpenAI 兼容接口的 Key 仅保存在浏览器本地，读取 Key 的代码仅位于扩展后台与设置页。弹窗和网页脚本只能获得“是否已配置”的布尔状态，无法读取 Key 明文。
+          </li>
+          <li>
+            <strong>查词与发音。</strong>使用 DeepSeek 划词查词时，所选文本会发送至 DeepSeek 以生成释义和例句；返回内容只显示在当前卡片。发音按钮使用浏览器内置的语音合成（SpeechSynthesis）在本地朗读，扩展不会上传音频，也不下载远程音频。
+          </li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2><span class="index">02</span>数据发送给谁</h2>
+        <p>扩展不会经过开发者自建服务器中转。根据你选择的翻译引擎，文本会直接发送至以下第三方服务：</p>
+        <ul>
+          <li><strong>免费引擎：</strong>Google 翻译网页端点（translate.googleapis.com）与 MyMemory（api.mymemory.translated.net）。扩展会根据网络状况与文本长度自动选择，并在失败时互相回退。</li>
+          <li><strong>DeepL：</strong>DeepL API（api-free.deepl.com 或 api.deepl.com），使用你配置的 DeepL API Key。</li>
+          <li><strong>DeepSeek：</strong>DeepSeek 官方 API（api.deepseek.com），使用你配置的 DeepSeek API Key 和你选择的模型（deepseek-chat 或 deepseek-reasoner）。弹窗翻译时发送普通翻译请求；划词时发送词典/例句请求，返回结构化释义、例句与音标。</li>
+          <li><strong>OpenAI 兼容接口：</strong>你在设置中填写的 Base URL 所在域名，使用你配置的 API Key。</li>
+        </ul>
+        <p>
+          这些第三方服务对数据的处理受其各自的隐私政策与服务条款约束。发送前请确认你了解所选服务的条款，不要在翻译文本中放入你不希望提交给第三方的信息。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2><span class="index">03</span>我们不做什么</h2>
+        <ul>
+          <li>不创建账号，不收集姓名、邮箱、设备标识或浏览历史。</li>
+          <li>不接入广告、分析 SDK 或行为追踪脚本。</li>
+          <li>不将翻译文本、译文或 API Key 上传到开发者服务器。</li>
+          <li>不采集或上传发音音频；发音由浏览器本地语音合成完成。</li>
+          <li>不将翻译文本写入扩展缓存；每次翻译都会重新请求所选服务。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2><span class="index">04</span>权限说明</h2>
+        <ul>
+          <li><code>contextMenus</code>：提供选中文字右键菜单。</li>
+          <li><code>storage</code>：保存语言、引擎、接口配置与 API Key。</li>
+          <li><strong>网页内容访问：</strong>用于在网页中捕获选中文字并显示划词翻译气泡。扩展不会持续读取或上传你未选中的页面内容。</li>
+          <li><strong>翻译服务域名权限：</strong>仅用于向对应翻译 API 发起请求。DeepL、DeepSeek、OpenAI 默认端点使用声明的主机权限；OpenAI 兼容接口的自定义域名会在保存设置时按需请求授权。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2><span class="index">05</span>存储、安全与删除</h2>
+        <p>
+          API Key 与设置存放在浏览器本地存储中。<code>chrome.storage.local</code> 不是加密保险箱，拥有该浏览器配置文件访问权限的人可能读取其中的数据。请勿在共享设备上长期保存 API Key；使用后可在设置页移除，或删除扩展以清除其本地数据。
+        </p>
+        <p>
+          翻译请求通过 HTTPS 发送至所选服务。扩展自身不保留请求日志。第三方服务可能按其政策保留请求数据。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2><span class="index">06</span>儿童与政策更新</h2>
+        <p>
+          glassTrans 不面向 13 岁以下儿童，也不会主动收集儿童个人信息。若本政策发生重大变更，我们会在扩展更新说明中提示，并更新本页顶部的生效日期。
+        </p>
+        <p>
+          如对本政策有疑问，请通过 Chrome Web Store 商品页所列的开发者联系方式与我们联系。
+        </p>
+      </section>
+
+      <div class="divider"></div>
+
+      <section class="summary">
+        <h2>English summary</h2>
+        <p>
+          glassTrans is a translation extension with no account system, no developer-operated
+          backend, and no analytics. Text you submit is sent directly to the translation
+          provider you select: Google/MyMemory for the free engine, DeepL, DeepSeek, or the
+          OpenAI-compatible endpoint you configure. With DeepSeek, selected words can be returned as a
+          dictionary card (definitions, examples, phonetics); pronunciation uses the browser's local
+          SpeechSynthesis and never uploads audio. By default, selecting text shows a small “译” card; text is sent
+          only when you hover over or click that card. An auto-translate mode is available in settings. API keys and preferences are stored locally in
+          <code>chrome.storage.local</code>; the popup and content scripts can only read whether a
+          provider is configured, never the key itself. The extension does not cache or upload
+          translation text to the developer. Third-party providers process requests under their own
+          privacy policies.
+        </p>
+      </section>
+
+      <footer>
+        <span>glassTrans · Privacy Policy</span>
+        <span>Last updated: 2026-12-18</span>
+      </footer>
+    </main>
+  </body>
+</html>

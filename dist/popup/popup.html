@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>glassTrans</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <img src="../icons/icon48.png" alt="" width="30" height="30" />
+          </div>
+          <div class="brand-copy">
+            <span class="brand-name">glassTrans</span>
+            <span class="brand-tag">SELECT · TRANSLATE</span>
+          </div>
+        </div>
+        <button class="icon-button" id="settingsButton" type="button" aria-label="打开设置" title="设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" />
+            <path d="M19.4 13.2c.06-.4.1-.8.1-1.2s-.04-.8-.1-1.2l1.8-1.4a.7.7 0 0 0 .17-.88l-1.7-2.96a.7.7 0 0 0-.85-.3l-2.1.84a7.9 7.9 0 0 0-2.06-1.2l-.32-2.24a.7.7 0 0 0-.7-.6h-3.4a.7.7 0 0 0-.7.6l-.32 2.24c-.75.3-1.44.7-2.06 1.2l-2.1-.84a.7.7 0 0 0-.85.3L2.62 8.52a.7.7 0 0 0 .17.88l1.8 1.4c-.06.4-.1.8-.1 1.2s.04.8.1 1.2l-1.8 1.4a.7.7 0 0 0-.17.88l1.7 2.96c.17.3.53.42.85.3l2.1-.84c.62.5 1.31.9 2.06 1.2l.32 2.24c.04.35.34.6.7.6h3.4c.36 0 .66-.25.7-.6l.32-2.24a7.9 7.9 0 0 0 2.06-1.2l2.1.84c.32.12.68 0 .85-.3l1.7-2.96a.7.7 0 0 0-.17-.88l-1.8-1.4Z" />
+          </svg>
+        </button>
+      </header>
+
+      <section class="composer" aria-label="翻译输入">
+        <label class="sr-only" for="sourceText">要翻译的文本</label>
+        <textarea
+          id="sourceText"
+          rows="3"
+          maxlength="5000"
+          spellcheck="false"
+          placeholder="输入或粘贴要翻译的文本…"
+        ></textarea>
+        <div class="composer-foot">
+          <span class="char-count" id="charCount">0 / 5000</span>
+          <div class="composer-actions">
+            <button class="text-button" id="clearButton" type="button" disabled>清空</button>
+            <button class="translate-button" id="translateButton" type="button" disabled>
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="button-label">翻译</span>
+              <kbd class="shortcut" id="shortcutHint">⌘ ↵</kbd>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="result-panel" id="resultPanel" aria-live="polite" aria-busy="false">
+        <div class="result-head">
+          <span class="eyebrow"><span class="status-dot" aria-hidden="true"></span>译文</span>
+          <button class="copy-button" id="copyButton" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="8" y="8" width="11" height="11" rx="2.5" />
+              <path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" />
+            </svg>
+            <span id="copyLabel">复制</span>
+          </button>
+        </div>
+
+        <div class="result-scroll" id="resultScroll">
+          <div class="result-view placeholder-view" id="placeholderView">
+            <p>译文将显示在这里</p>
+            <span id="selectionHint">选中网页文字，悬停「译」卡片即可翻译</span>
+          </div>
+
+          <div class="result-view loading-view" id="loadingView" hidden>
+            <div class="loading-title"><span class="mini-spinner"></span>正在翻译</div>
+            <div class="skeleton-line line-1"></div>
+            <div class="skeleton-line line-2"></div>
+            <div class="skeleton-line line-3"></div>
+          </div>
+
+          <div class="result-view translation-view" id="translationView" hidden>
+            <p class="translation-text" id="translationText"></p>
+          </div>
+
+          <div class="result-view error-view" id="errorView" hidden>
+            <p class="error-message" id="errorMessage"></p>
+            <div class="error-actions">
+              <button class="retry-button" id="retryButton" type="button">重试</button>
+              <button class="settings-link" id="errorSettingsButton" type="button" hidden>打开设置</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-meta" id="resultMeta" hidden></div>
+      </section>
+
+      <section class="chips" aria-label="翻译选项">
+        <div class="chip-group" id="langGroup">
+          <button class="chip" id="langChip" type="button" aria-expanded="false" aria-controls="langPanel">
+            <span class="chip-icon" aria-hidden="true">
+              <span class="plus">+</span>
+              <span class="halo-dot"></span>
+            </span>
+            <span class="chip-label">目标语言</span>
+            <span class="chip-value" id="langValue">简体中文</span>
+            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          <div class="chip-panel" id="langPanel" aria-hidden="true">
+            <div class="panel-clip">
+              <div class="panel-inner">
+                <div class="panel-head">
+                  <span>选择目标语言</span>
+                  <span class="panel-count" id="languageCount"></span>
+                </div>
+                <div class="option-list language-list" id="languageList" role="listbox" aria-label="目标语言"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chip-group" id="engineGroup">
+          <button class="chip" id="engineChip" type="button" aria-expanded="false" aria-controls="enginePanel">
+            <span class="chip-icon" aria-hidden="true">
+              <span class="plus">+</span>
+              <span class="halo-dot"></span>
+            </span>
+            <span class="chip-label">翻译引擎</span>
+            <span class="chip-value" id="engineValue">免费引擎</span>
+            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          <div class="chip-panel" id="enginePanel" aria-hidden="true">
+            <div class="panel-clip">
+              <div class="panel-inner">
+                <div class="panel-head">
+                  <span>选择翻译引擎</span>
+                  <span class="panel-count">BYOK 可选</span>
+                </div>
+                <div class="option-list engine-list" id="engineList" role="listbox" aria-label="翻译引擎"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

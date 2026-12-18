@@ -1,0 +1,346 @@
+/*
+ * Preview-only chrome. Loaded after popup.css so the real card keeps its
+ * source styling; this file only centers it, supplies a backdrop for the
+ * glass, and draws the small live-preview status bar.
+ */
+html,
+body {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  background: transparent !important;
+}
+
+html {
+  background:
+    radial-gradient(90% 60% at 18% 0%, #2a3f5d 0%, transparent 58%),
+    radial-gradient(80% 60% at 92% 100%, #2d2451 0%, transparent 55%),
+    #070a11 !important;
+}
+
+body {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 18px !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  margin: 0 !important;
+  padding: 28px 16px 48px !important;
+  background:
+    radial-gradient(56% 40% at 20% 6%, rgba(91, 155, 230, 0.16), transparent 70%),
+    radial-gradient(54% 44% at 86% 96%, rgba(130, 95, 225, 0.13), transparent 72%),
+    linear-gradient(180deg, #0b1019 0%, #06080d 100%) !important;
+}
+
+.preview-bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 400px;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 0 5px;
+  color: rgba(231, 240, 252, 0.52);
+  font-family:
+    "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.preview-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #8bcfff;
+  box-shadow:
+    0 0 7px rgba(122, 203, 255, 0.85),
+    0 0 15px rgba(122, 203, 255, 0.36);
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.preview-bar.is-offline .preview-dot {
+  background: #f0a56b;
+  box-shadow: 0 0 8px rgba(240, 165, 107, 0.45);
+}
+
+.preview-title {
+  color: rgba(246, 251, 255, 0.82);
+  font-weight: 620;
+}
+
+.preview-status {
+  margin-left: 2px;
+  padding: 2px 6px;
+  border: 1px solid rgba(164, 216, 255, 0.12);
+  border-radius: 5px;
+  background: rgba(135, 201, 255, 0.06);
+  color: rgba(177, 223, 255, 0.64);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.preview-note {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(224, 236, 251, 0.3);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-modes {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.preview-mode {
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: rgba(219, 233, 250, 0.45);
+  font-size: 9px;
+  font-weight: 560;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.preview-mode:hover {
+  color: rgba(243, 250, 255, 0.82);
+}
+
+.preview-mode.is-active {
+  background: rgba(139, 202, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(155, 215, 255, 0.16);
+  color: rgba(244, 251, 255, 0.94);
+}
+
+.preview-mode:focus-visible,
+.preview-reload:focus-visible {
+  outline: 2px solid rgba(145, 211, 255, 0.75);
+  outline-offset: 2px;
+}
+
+.preview-reload {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(227, 239, 253, 0.55);
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.preview-reload:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.075);
+  color: rgba(247, 251, 255, 0.86);
+}
+
+.app {
+  flex: 0 0 auto;
+}
+
+.preview-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  z-index: 2147483647;
+  max-width: min(360px, calc(100vw - 24px));
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(10, 14, 22, 0.94);
+  box-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: rgba(237, 245, 255, 0.78);
+  font-family:
+    "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.preview-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-dot,
+  .preview-reload,
+  .preview-toast {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mock webpage behind the popup card: proves the card is a transparent glass
+   over a page (the page is the backdrop). */
+.preview-webbackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 50% at 12% 8%, rgba(74, 144, 226, 0.16), transparent 60%),
+    radial-gradient(60% 46% at 92% 92%, rgba(133, 91, 231, 0.15), transparent 62%),
+    #0e1420;
+}
+
+.preview-webbackdrop > * {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.wb-nav {
+  top: 0;
+  width: 100%;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 22px;
+  background: rgba(6, 9, 15, 0.55);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.wb-nav span {
+  width: 58px;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #7fc4ff, #b9a6ff);
+}
+
+.wb-nav i {
+  width: 30px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(226, 238, 252, 0.22);
+}
+
+.wb-hero {
+  top: 118px;
+  width: 400px;
+  height: 120px;
+}
+
+.wb-hero em {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 82%;
+  height: 13px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, rgba(232, 242, 255, 0.75), rgba(232, 242, 255, 0.28));
+}
+
+.wb-hero b {
+  position: absolute;
+  left: 0;
+  top: 26px;
+  width: 64%;
+  height: 13px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, rgba(232, 242, 255, 0.55), rgba(232, 242, 255, 0.18));
+}
+
+.wb-lines {
+  top: 300px;
+  width: 400px;
+  height: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wb-lines i {
+  height: 9px;
+  border-radius: 5px;
+  background: rgba(222, 234, 250, 0.2);
+}
+
+.wb-lines i:nth-child(1) { width: 92%; }
+.wb-lines i:nth-child(2) { width: 84%; }
+.wb-lines i:nth-child(3) { width: 88%; }
+.wb-lines i:nth-child(4) { width: 58%; background: rgba(150, 208, 255, 0.24); }
+.wb-lines i:nth-child(5) { width: 34%; background: rgba(178, 156, 255, 0.22); }
+
+.wb-blocks {
+  top: 560px;
+  width: 400px;
+  height: 120px;
+  display: flex;
+  gap: 12px;
+}
+
+.wb-blocks b {
+  flex: 1;
+  border-radius: 14px;
+}
+
+.wb-blocks b:nth-child(1) { background: linear-gradient(140deg, #2e6fae, #15304f); }
+.wb-blocks b:nth-child(2) { background: linear-gradient(140deg, #6b4fd8, #2c2057); }
+.wb-blocks b:nth-child(3) { background: linear-gradient(140deg, #c96a3d, #5b2c16); }
+.wb-blocks b:nth-child(4) { background: linear-gradient(140deg, #2e9c8c, #123c35); }
+
+.wb-photo {
+  top: 34px;
+  right: -60px;
+  left: auto;
+  transform: none;
+  width: 210px;
+  height: 210px;
+  border-radius: 24px;
+  background:
+    radial-gradient(58% 44% at 30% 22%, #9ad1ff 0%, transparent 62%),
+    radial-gradient(52% 48% at 78% 82%, #ff9c6b 0%, transparent 60%),
+    radial-gradient(46% 42% at 82% 16%, #b28aff 0%, transparent 58%),
+    linear-gradient(150deg, #183150, #101828);
+  opacity: 0.9;
+}
+
+.preview-bar {
+  position: relative;
+  z-index: 2;
+}

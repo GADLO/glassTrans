@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "glassTrans live preview",
+    "description": "Opens a live preview of the glassTrans card in the right Sidebar's Browser tab. It opens once after installation; if closed, reopen it by entering http://127.0.0.1:4310/popup/popup.html?preview=1 in Browser. The preview bar switches between the Popup card and the selection card. The Host serves the real popup page, a selection-card reading surface, and a mock chrome API on 127.0.0.1:4310. The Popup view uses popup/ source files directly; the selection view uses the built dist/content.js, so run npm run build or keep npm run watch running (it rebuilds after content.css/content.js edits and the preview reloads). Translations and the DeepSeek-style dictionary demo are mocked; no real API is called. After a DSH restart, click Restore page if Browser shows it."
+  }
+}

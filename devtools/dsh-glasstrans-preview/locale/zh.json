@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "glassTrans 实时预览",
+    "description": "在右侧边栏的「浏览器」标签页打开 glassTrans 卡片的实时预览。安装后会自动打开一次；关闭后可在「浏览器」中输入 http://127.0.0.1:4310/popup/popup.html?preview=1 重新打开。预览条可在 Popup 卡片与划词卡片之间切换。Host 在 127.0.0.1:4310 提供真实的 Popup 页面、划词卡片示例页和模拟 chrome API。Popup 预览直接使用 popup/ 源文件；划词预览使用构建产物 dist/content.js，需先运行 npm run build 或保持 npm run watch（修改 content.css/content.js 后自动重建并刷新）。预览中的翻译与 DeepSeek 词典数据均由 mock 模拟，不调用真实翻译 API；DSH 重启后若浏览器显示「恢复页面」，请点击恢复。"
+  }
+}

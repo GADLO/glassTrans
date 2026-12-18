@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>glassTrans 设置</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="page-glow glow-a" aria-hidden="true"></div>
+    <div class="page-glow glow-b" aria-hidden="true"></div>
+    <div class="page-grid" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="page-header">
+        <div class="brand">
+          <div class="brand-mark">
+            <img src="../icons/icon48.png" alt="" width="36" height="36" />
+          </div>
+          <div class="brand-copy">
+            <span class="brand-name">glassTrans</span>
+            <span class="brand-sub">SETTINGS</span>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="version-pill" id="versionPill">v1.0.0</span>
+          <a class="header-link" href="../privacy-policy.html" target="_blank" rel="noreferrer">
+            隐私政策
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 3h7v7M13 3 5 11M11 8.5V13H3V5h4.5" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">PREFERENCES</p>
+        <h1>翻译，按你的方式。</h1>
+        <p class="intro-copy">
+          设置默认目标语言与翻译引擎。免费引擎开箱即用，也可以接入自己的 DeepL、DeepSeek 或 OpenAI 兼容接口。
+        </p>
+      </section>
+
+      <div class="layout">
+        <section class="settings-card" aria-label="glassTrans 设置">
+          <div class="section-block">
+            <div class="section-head">
+              <div>
+                <span class="section-index">01</span>
+                <h2>默认翻译</h2>
+              </div>
+              <p>新建翻译时优先使用这些选项。</p>
+            </div>
+
+            <div class="field-grid">
+              <label class="field" for="targetLang">
+                <span class="field-label">目标语言</span>
+                <span class="select-wrap">
+                  <select id="targetLang"></select>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+                </span>
+              </label>
+
+              <label class="field" for="engine">
+                <span class="field-label">翻译引擎</span>
+                <span class="select-wrap">
+                  <select id="engine"></select>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+                </span>
+              </label>
+
+              <label class="field full-width" for="selectionMode">
+                <span class="field-label">划词行为</span>
+                <span class="select-wrap">
+                  <select id="selectionMode"></select>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+                </span>
+              </label>
+            </div>
+            <p class="field-hint" id="selectionModeHint"></p>
+            <p class="field-hint">BYOK 引擎未配置完成时，保存会提示你先填写 Key。</p>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section-block">
+            <div class="section-head engine-head">
+              <div class="engine-title">
+                <span class="engine-logo deepl-logo" aria-hidden="true">D</span>
+                <div>
+                  <h2>DeepL</h2>
+                  <p class="engine-desc">DeepL API Free / Pro</p>
+                </div>
+              </div>
+              <span class="save-status is-empty" id="deeplStatus">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="status-text">未配置</span>
+              </span>
+            </div>
+
+            <label class="field full-width" for="deeplKey">
+              <span class="field-label">
+                API Key
+                <a
+                  class="inline-link"
+                  href="https://www.deepl.com/your-account/keys"
+                  target="_blank"
+                  rel="noreferrer"
+                  >获取 Key</a
+                >
+              </span>
+              <input
+                id="deeplKey"
+                name="deeplKey"
+                type="password"
+                autocomplete="new-password"
+                spellcheck="false"
+                placeholder="粘贴 DeepL API Key"
+              />
+            </label>
+
+            <div class="field-foot">
+              <p>Free 计划 Key 通常以 <code>:fx</code> 结尾，会自动使用免费接口。</p>
+              <button class="remove-key" id="removeDeeplKey" type="button" hidden>
+                移除已保存的 Key
+              </button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section-block">
+            <div class="section-head engine-head">
+              <div class="engine-title">
+                <span class="engine-logo deepseek-logo" aria-hidden="true">DS</span>
+                <div>
+                  <h2>DeepSeek</h2>
+                  <p class="engine-desc">官方 DeepSeek API · 通用对话 / 推理</p>
+                </div>
+              </div>
+              <span class="save-status is-empty" id="deepseekStatus">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="status-text">未配置</span>
+              </span>
+            </div>
+
+            <div class="field-grid">
+              <label class="field full-width" for="deepseekKey">
+                <span class="field-label">
+                  API Key
+                  <a
+                    class="inline-link"
+                    href="https://platform.deepseek.com/api_keys"
+                    target="_blank"
+                    rel="noreferrer"
+                    >获取 Key</a
+                  >
+                </span>
+                <input
+                  id="deepseekKey"
+                  name="deepseekKey"
+                  type="password"
+                  autocomplete="new-password"
+                  spellcheck="false"
+                  placeholder="sk-…"
+                />
+              </label>
+              <label class="field full-width" for="deepseekModel">
+                <span class="field-label">模型</span>
+                <span class="select-wrap">
+                  <select id="deepseekModel" name="deepseekModel"></select>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="m4 6 4 4 4-4" />
+                  </svg>
+                </span>
+              </label>
+            </div>
+
+            <div class="field-foot">
+              <p id="deepseekPermissionNote">
+                使用官方接口 <code>https://api.deepseek.com</code>；Key 仅保存在本机，
+                翻译文本会直接发送给 DeepSeek。
+              </p>
+              <button class="remove-key" id="removeDeepseekKey" type="button" hidden>
+                移除已保存的 Key
+              </button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section-block">
+            <div class="section-head engine-head">
+              <div class="engine-title">
+                <span class="engine-logo openai-logo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 3.2a4.5 4.5 0 0 1 4.3 3.2 4.5 4.5 0 0 1 2.2 8.1 4.5 4.5 0 0 1-6.3 4.1 4.5 4.5 0 0 1-7.7-4.7 4.5 4.5 0 0 1 2.9-7.2A4.5 4.5 0 0 1 12 3.2Z" />
+                    <path d="m8.4 9.6 3.6-2.1 3.6 2.1v4.3L12 16.1l-3.6-2.2V9.6Z" />
+                  </svg>
+                </span>
+                <div>
+                  <h2>OpenAI 兼容接口</h2>
+                  <p class="engine-desc">Base URL + 模型名，支持自建网关</p>
+                </div>
+              </div>
+              <span class="save-status is-empty" id="openaiStatus">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="status-text">未配置</span>
+              </span>
+            </div>
+
+            <div class="field-grid openai-grid">
+              <label class="field full-width" for="openaiBaseUrl">
+                <span class="field-label">Base URL</span>
+                <input
+                  id="openaiBaseUrl"
+                  name="openaiBaseUrl"
+                  type="url"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="https://api.openai.com/v1"
+                />
+              </label>
+              <label class="field" for="openaiModel">
+                <span class="field-label">模型名</span>
+                <input
+                  id="openaiModel"
+                  name="openaiModel"
+                  type="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="gpt-4o-mini"
+                />
+              </label>
+              <label class="field" for="openaiKey">
+                <span class="field-label">API Key</span>
+                <input
+                  id="openaiKey"
+                  name="openaiKey"
+                  type="password"
+                  autocomplete="new-password"
+                  spellcheck="false"
+                  placeholder="sk-…"
+                />
+              </label>
+            </div>
+
+            <div class="field-foot">
+              <p id="openaiPermissionNote">保存时会请求访问该 Base URL 所在域名的权限。</p>
+              <button class="remove-key" id="removeOpenaiKey" type="button" hidden>
+                移除已保存的 Key
+              </button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <div>
+                <span class="section-index">04</span>
+                <h2>划词卡片玻璃</h2>
+              </div>
+              <p>调整划词气泡的尺寸与透镜参数；保存后网页划词立即生效。</p>
+            </div>
+
+            <div class="bubble-glass-grid" id="bubbleGlassGrid"></div>
+            <div class="bubble-glass-foot">
+              <p class="field-hint">
+                高度为最小高度，译文较长时会自动增高；宽度在窄屏会自动收缩，圆角与高光在页面内预览效果最佳。
+              </p>
+              <button class="reset-glass" id="resetBubbleGlass" type="button">恢复默认</button>
+            </div>
+          </div>
+
+          <div class="save-bar">
+            <div class="local-note">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="3" y="7" width="10" height="7" rx="2" />
+                <path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" />
+              </svg>
+              仅保存在本机浏览器
+            </div>
+            <button class="save-button" id="saveButton" type="button">
+              <span class="save-spinner" aria-hidden="true"></span>
+              <span id="saveLabel">保存设置</span>
+            </button>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="side-card privacy-card">
+            <div class="side-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3.2 19 6v5.1c0 4.1-2.8 7.8-7 9.7-4.2-1.9-7-5.6-7-9.7V6l7-2.8Z" />
+                <path d="m9.2 11.8 1.8 1.9 3.9-4" />
+              </svg>
+            </div>
+            <h2>你的文本，只去往所选服务</h2>
+            <p>
+              翻译请求由扩展后台直接发送到你选择的翻译服务，不经过开发者服务器，也不做云端同步。
+            </p>
+            <ul>
+              <li>免费引擎：Google / MyMemory</li>
+              <li>DeepL、DeepSeek 与 OpenAI 兼容接口使用你自己的 Key</li>
+              <li>Popup 与网页脚本无法读取 Key 明文</li>
+            </ul>
+          </section>
+
+          <section class="side-card note-card">
+            <span class="note-kicker">LOCAL STORAGE</span>
+            <h3>关于密钥安全</h3>
+            <p>
+              <code>chrome.storage.local</code> 不是加密保险箱。共享设备使用后请移除 Key，或为浏览器账户启用系统级保护。
+            </p>
+          </section>
+
+          <section class="side-card free-card">
+            <div class="free-orbit" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div>
+              <span class="note-kicker">ALWAYS ON</span>
+              <h3>免费引擎保底</h3>
+              <p>无需账号与 Key。自动容错，开箱即用。</p>
+            </div>
+          </section>
+
+          <a class="privacy-link" href="../privacy-policy.html" target="_blank" rel="noreferrer">
+            阅读完整隐私政策
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+          </a>
+        </aside>
+      </div>
+
+      <footer class="page-footer">
+        <span>glassTrans · Manifest V3</span>
+        <span>翻译内容仅发送至所选服务</span>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
