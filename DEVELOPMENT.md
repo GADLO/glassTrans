@@ -22,7 +22,7 @@ glassTrans 是一个 Chrome Manifest V3 扩展，做两件事：
 - 右键菜单「使用 glassTrans 翻译…」；
 - 透明液态玻璃卡片：真实 SVG 位移折射，划词气泡没有填充底色，文字颜色随背景自动在近黑/近白之间切换；
 - 划词卡片 9 个玻璃参数可调，保存后对已打开网页实时生效；
-- DeepSeek 划词词典：短词/短语返回释义、音标、例句与本地发音按钮，整句自动回退普通译文；
+- DeepSeek 划词双解词典：短词/短语返回中文释义 + 英文概述/英文释义/搭配/近义词/词形/例句与本地发音按钮，整句自动回退普通译文；
 - 本地 DSH 右侧实时预览（开发用），不进入扩展 ZIP。
 
 ### 1.1 当前阶段
@@ -352,7 +352,7 @@ mouseup / keyup / 选中后触发
 ```js
 {
   type: 'glasstrans:translate',
-  text: 'quick start',       // 已 trim，最长 5000 字符
+  text: 'quick',             // 已 trim，最长 5000 字符
   scene: 'selection'         // 划词固定；Popup 固定 'popup'；缺省按 default 处理
 }
 ```
@@ -377,15 +377,23 @@ mouseup / keyup / 选中后触发
 {
   success: true,
   data: {
-    translation: '快速启动',          // 普通译文；词典模式取第一个释义/例句兜底
-    structured: {                     // 仅 DeepSeek 划词可能返回；否则 absent/null
+    translation: '快的；迅速的',      // 普通译文；词典模式取第一个释义/例句兜底
+    structured: {                     // 仅 DeepSeek 划词且短词/短语返回；否则 absent/null
       mode: 'word',                   // 'word' | 'sentence'
-      entry: 'quick start',
-      phonetics: { us: '/…/', uk: '/…/' },
-      definitions: [{ pos: 'un.', meaning: '快速启动' }],
+      entry: 'quick',
+      phonetics: { us: '/kwɪk/', uk: '/kwɪk/' },
+      other_forms: ['quicker', 'quickest', 'quicks'],
+      en_summary: 'If you are quick, you move with speed. …',
+      definitions: [{ pos: 'adj.', meaning: '快的；迅速的' }],
+      en_definitions: [{
+        pos: 'adjective',
+        meaning: 'moving quickly and lightly',
+        phrase: 'quick of foot',
+        synonyms: ['agile', 'nimble', 'spry', 'active']
+      }],
       examples: [{
-        en: '…', hl_en: 'quick start',
-        zh: '…', hl_zh: '快速入门',
+        en: '…', hl_en: 'quick',
+        zh: '…', hl_zh: '快速',
         source: '…'
       }]
     },
@@ -517,7 +525,7 @@ case MESSAGE.TRANSLATE:
 
 **划词词典 prompt（`SELECTION_DICTIONARY_PROMPT`）要点：**
 
-- 输入为英文单词/短语（通常 ≤4 词且非完整句）→ 返回 `mode: "word"`，包含 `entry`、`phonetics.us/uk`、最多 4 条 `definitions`、最多 3–4 条 `examples`（`en` / `zh` / `hl_en` / `hl_zh` / `source`）；
+- 输入为英文单词/短语（通常 ≤4 词且非完整句）→ 返回 `mode: "word"`，包含 `entry`、`phonetics.us/uk`、`other_forms`（最多 5 个）、`en_summary`（1–3 句英文概述）、最多 4 条 `definitions`、最多 3 条 `en_definitions`（每项含 `pos` / `meaning` / `phrase` / `synonyms`，同义词 2–4 个），以及最多 3–4 条 `examples`（`en` / `zh` / `hl_en` / `hl_zh` / `source`）；
 - 输入为完整句子/段落 → 返回 `mode: "sentence"` 与 `translation`；
 - 只输出合法 JSON；`{targetLanguage}` 会被替换为目标语言名；
 - 这是**英汉词典**导向的 prompt，其他语种/方向查词未专门优化。
@@ -528,8 +536,8 @@ case MESSAGE.TRANSLATE:
 2. `JSON.parse`；
 3. `normalizeDictionaryPayload()`：
    - `mode === 'sentence'` → `{ mode:'sentence', translation }`（空则 null）；
-   - 否则按 word 处理：清洗 `entry`、`phonetics`、`definitions`（最多 6 条，要求 `meaning`）、`examples`（最多 4 条，要求 `en` 或 `zh`）；若 entry/definitions/examples 全空则 null；
-4. `parseStructuredResponse()` 计算兜底 `translation`（词典取第一条释义/第一条例句中文/entry；句子取 `translation`）；
+   - 否则按 word 处理：清洗 `entry`、`phonetics`、`other_forms`（最多 5 个）、`en_summary`、`definitions`（最多 6 条，要求 `meaning`）、`en_definitions`（最多 3 条，要求 `meaning`；`phrase` 清洗、`synonyms` 最多 4 个）、`examples`（最多 4 条，要求 `en` 或 `zh`）；若 entry/definitions/en_definitions/examples 全空则 null；
+4. `parseStructuredResponse()` 计算兜底 `translation`（词典取第一条中文释义/第一条例句中文/entry；句子取 `translation`）；
 5. 解析失败或结构为空 → 返回清理过围栏的纯文本，`structured: null`，不影响普通译文展示。
 
 返回给 content 的对象：`{ translation, structured, provider:'DeepSeek' }`。`structured` 仅在选词场景存在。
@@ -659,29 +667,48 @@ case MESSAGE.TRANSLATE:
 
 旧的请求响应返回时，`startTranslation()` 会检查 `requestId === state.requestSeq`，不匹配则丢弃；`closeUi()` 也会递增 `requestSeq`。
 
-### 8.4 DeepSeek 词典卡片
+### 8.4 DeepSeek 双解词典卡片
 
-`renderDictionary(dict, fallbackEntry)` 生成 `.dict` 结构：
+`renderDictionary(dict, fallbackEntry)` 生成 `.dict` 结构（中文在 `.dict-cn`，英文内容在 `.dict-en`，中间是 `.dict-divider`）：
 
 ```html
-<div class="dict-head">
-  <div class="dict-word">quick start</div>
-  <div class="dict-phonetics">
-    <span class="phon-item"><span class="phon-label">美国:</span>
-      <span class="phon-text">/kwɪk stɑːrt/</span>
-      <button class="speak-btn" data-accent="us">🔊</button>
-    </span>
-    <span class="phon-item">英国: …</span>
+<div class="dict-cn">
+  <div class="dict-head">
+    <div class="dict-word">quick</div>
+    <div class="dict-phonetics">
+      <span class="phon-item"><span class="phon-label">美国:</span>
+        <span class="phon-text">/kwɪk/</span>
+        <button class="speak-btn" data-accent="us">🔊</button>
+      </span>
+      <span class="phon-item">英国: …</span>
+    </div>
+  </div>
+  <div class="dict-defs">
+    <div class="def-row"><span class="def-pos">adj.</span><span class="def-meaning">快的；迅速的</span></div>
   </div>
 </div>
-<div class="dict-defs">
-  <div class="def-row"><span class="def-pos">un.</span><span class="def-meaning">快速启动</span></div>
-</div>
-<div class="dict-examples">
-  <div class="ex-item">
-    <div class="ex-en"><span class="ex-num">1.</span><span class="ex-text">A <span class="dict-hl">quick start</span> …</span><button class="ex-speak">🔊</button></div>
-    <div class="ex-zh">…<span class="dict-hl">快速入门</span>…</div>
-    <div class="ex-source">bbs.qieerxi.com</div>
+<div class="dict-divider"></div>
+<div class="dict-en">
+  <div class="dict-forms">Other forms: <strong>quicker; quickest; quicks</strong></div>
+  <p class="dict-en-summary">If you are quick, you move with speed. …</p>
+  <div class="en-def-list">
+    <div class="en-def-item">
+      <div class="en-def-line">
+        <span class="en-def-num">1.</span><span class="en-pos-pill">adjective</span>
+        <span class="en-def-meaning">moving quickly and lightly</span>
+      </div>
+      <div class="en-phrase">“quick of foot”</div>
+      <div class="en-synonyms">synonyms:
+        <button class="en-synonym" data-synonym="agile">agile</button>, …
+      </div>
+    </div>
+  </div>
+  <div class="dict-examples">
+    <div class="ex-item">
+      <div class="ex-en"><span class="ex-num">1.</span><span class="ex-text">A <span class="dict-hl">quick</span> start …</span><button class="ex-speak">🔊</button></div>
+      <div class="ex-zh">…<span class="dict-hl">快速</span>…</div>
+      <div class="ex-source">bbs.qieerxi.com</div>
+    </div>
   </div>
 </div>
 ```
@@ -689,14 +716,16 @@ case MESSAGE.TRANSLATE:
 实现要点：
 
 - `escapeHtml()` 对模型返回的所有文本做 HTML 转义；`highlightHtml()` 先转义再包 `<span class="dict-hl">`，只高亮第一处匹配；`hl_en` 缺省回退到 `entry`，`hl_zh` 缺省为空字符串（不高亮）；
+- 中文释义（`.def-pos` / `.def-meaning`）、英文词性 pill、英文释义、搭配短语 `.en-phrase`（前端加中文引号）、`.en-synonyms` 中各近义词是独立 `<button class="en-synonym" data-synonym>`；
+- 点击近义词按钮会调用 `startTranslation(synonym, state.anchor)` 直接查该词（新请求、覆盖当前卡片）；点击 `.speak-btn` 读词条、`.ex-speak` 读对应英文例句；
 - 音标自动补 `/…/`；`phonetics` 为空时仍显示发音按钮；
-- 例句最多 4 条、释义最多 6 条（后台清洗）；卡片 body 最大高度 260px，超出滚动；
-- 复制：`buildDictionaryCopyText()` 拼出词条、释义、例句与来源，通过 `state.translation` 供 `copyTranslation()` 使用；
+- 清洗上限：`other_forms` 5、`definitions` 6、`en_definitions` 3（每项 `synonyms` 4）、`examples` 4；prompt 期望 `definitions` ≤4、`en_definitions` ≤3、`examples` 3–4；
+- `buildDictionaryCopyText()` 复制全部内容：词条、Other forms、英文概述、中英文释义、搭配、近义词、例句与来源；
 - 发音：`speakText(text, accent)` → `pickVoice()` 选择美/英语音；`normalizeSpeakText()` 把全大写缩写按字母读；**当浏览器已经返回 voices 但没有英文语音**时 `console.warn` 并在按钮 `title` 提示、放弃朗读；若 voices 列表尚为空（语音包尚未加载完成），则交给 `speechSynthesis` 默认行为，不保证英文发音；
-- 配色：词典高亮 `.dict-hl` 用橙色 `#ff7a18`；暗色主题下音标等由 `.bubble[data-theme="dark"]` 规则切换为浅色；
-- 回退：非 DeepSeek 引擎、弹窗、句子模式或解析失败都走普通 `.translation`，不会渲染空词典。
+- 配色：中文释义、词性、音标等按 `.bubble[data-theme="dark"]` 切换浅色；英文概述/释义/词组/近义词/词形均有对应的暗色规则；
+- 回退：非 DeepSeek 引擎、弹窗、句子模式或解析失败都走普通 `.translation`，不会渲染空词典；`mode: 'sentence'` 的 `structured` 只用于后台解析兜底，前端显示普通译文。
 
-CSS 位于 [`content.css`](content.css)（`.dict*`、`.phon-*`、`.def-*`、`.ex-*` 规则），构建时内联进 `dist/content.js`，不依赖外部样式表。
+CSS 位于 [`content.css`](content.css)（`.dict*`、`.phon-*`、`.def-*`、`.dict-en*`、`.en-*`、`.ex-*` 规则），构建时内联进 `dist/content.js`，不依赖外部样式表。卡片 body 最大高度 260px，超出滚动。
 
 ### 8.5 文字颜色自适应
 
@@ -961,9 +990,10 @@ GLASSTRANS_PREVIEW_ROOT=/Users/darrenlee/chrome插件 node devtools/dsh-glasstra
 | 未提供 | `contextMenus`、`permissions`、`i18n` 等；预览页不会走右键菜单/权限申请 |
 | 消息延迟 | `glasstrans:translate` 650ms；其他消息 40ms |
 | 词典判定 | `scene === 'selection'` 且文本长度 ≤48、≤4 个词、不以 `.`/`!`/`?`/`。`/`！`/`？`/`…` 结尾 |
-| 词典返回 | 固定 `engine:'deepseek'` / `engineName:'DeepSeek'` / `provider:'DeepSeek'`；忽略请求里的 `targetLang`/`engine`；`quick start` 有固定数据，其余短词生成占位释义 |
-| 状态 | `engines.deepseek` 固定为 `false`，仅用于展示；JSON 仍会返回 |
-| 翻译 | 演示句子返回固定译文/占位译文；不调用真实 API |
+| 词典返回 | 划词 `scene === 'selection'` 时固定按 DeepSeek 模拟：短词返回 `engine:'deepseek'` 的双解 `structured`（`quick` 使用与真实 prompt 相同结构的固定数据；其他短词生成同样包含 `other_forms` / `en_summary` / `en_definitions` 的占位数据）；忽略请求里的 `targetLang`/`engine` |
+| 整句返回 | 划词句子同样返回 `engine:'deepseek'` / `engineName:'DeepSeek'` / `provider:'DeepSeek'` 的模拟译文，保证卡片 footer 与实际选择 DeepSeek 时一致；长句不返回 `structured` |
+| 状态 | Popup 预览的 `engines.deepseek` 固定为 `false`（仅用于 Popup 引擎列表展示）；划词预览不受该状态影响，固定模拟 DeepSeek。Popup 场景仍按 mock 的免费引擎返回 `免费引擎 / Preview` |
+| 翻译 | 句子返回固定/占位译文；不调用真实 API |
 | health | 固定字面量 `glassTrans-preview-v1` 且带 `Access-Control-Allow-Origin: *`，不是鉴权；真正限制是 Host 白名单 |
 
 ### 12.3 路由与注入
@@ -993,12 +1023,14 @@ GLASSTRANS_PREVIEW_ROOT=/Users/darrenlee/chrome插件 node devtools/dsh-glasstra
 
 ### 12.4 词典演示
 
-- 划词示例页新增「演示词典卡片」按钮，选中正文里的 `quick start` 并模拟悬停「译」；
+- 划词示例页的「演示词典卡片」按钮选中正文里的 `quick` 并模拟悬停「译」；
 - `preview/mock.js`：
-  - `scene === 'selection'` 且文本是短词/短语（≤48 字符、≤4 词，且不以 `.`/`!`/`?`/`。`/`！`/`？`/`…` 结尾）→ 返回 DeepSeek 风格的 `structured`（音标、释义、例句、来源）；请求里的 `targetLang`/`engine` 被忽略；
-  - 其他情况 → 返回模拟译文；
-  - `quick start` 有固定演示数据；其他短词生成占位释义/例句；
+  - `scene === 'selection'` 且文本是短词/短语（≤48 字符、≤4 词，且不以 `.`/`!`/`?`/`。`/`！`/`？`/`…` 结尾）→ 返回 DeepSeek 风格的双解 `structured`（`entry` / `phonetics` / `other_forms` / `en_summary` / `definitions` / `en_definitions`（含 `phrase`、`synonyms`）/ `examples`）；请求里的 `targetLang`/`engine` 被忽略；
+  - 其他情况（长句/段落）→ 返回模拟译文，并固定 `engineName: 'DeepSeek'` / `provider: 'DeepSeek'`，与真实选择 DeepSeek 时的划词 footer 一致；
+  - `quick` 有固定的双语词典演示数据（与真实 prompt 示例一致）；`quick start` 也有短语级固定演示数据；其他短词生成同样包含双语字段的占位数据，用于完整展示双解布局；
 - 长句「演示划词卡片」仍展示普通译文；
+- 示例脚本合成 `mouseup` 时会把 `clientX/clientY` 放在选中文本末尾，因为 content.js 现在会按鼠标释放点定位气泡；否则合成事件默认 `(0,0)` 会把气泡钉到视口左上角，导致预览与真实划词的定位不一致；
+- 划词预览固定模拟 DeepSeek；如果实际扩展使用免费引擎/其他引擎，内容与 footer 仍会不同；预览 mock 不读取真实扩展设置；
 - 调参面板与词典卡片可同时使用；截图时如调参面板遮挡卡片可先收起；
 - 预览不会模拟 DeepSeek 的 HTTP 错误、reasoner 延迟或真实 TTS 语音包差异。
 
@@ -1232,14 +1264,25 @@ globalThis.fetch = async (url, options = {}) => {
     return new Response(JSON.stringify({
       choices: [{ message: { content: JSON.stringify({
         mode: 'word',
-        entry: 'quick start',
-        phonetics: { us: '/kwɪk stɑːrt/', uk: '/kwɪk stɑːt/' },
-        definitions: [{ pos: 'un.', meaning: '快速启动' }],
+        entry: 'quick',
+        phonetics: { us: '/kwɪk/', uk: '/kwɪk/' },
+        other_forms: ['quicker', 'quickest', 'quicks'],
+        en_summary: 'If you are quick, you move with speed. …',
+        definitions: [
+          { pos: 'adj.', meaning: '快的；迅速的' },
+          { pos: 'n.', meaning: '指甲下的嫩肉' }
+        ],
+        en_definitions: [{
+          pos: 'adjective',
+          meaning: 'moving quickly and lightly',
+          phrase: 'quick of foot',
+          synonyms: ['agile', 'nimble', 'spry', 'active']
+        }],
         examples: [{
           en: "A quick start surely can't be much to ask...",
-          hl_en: 'quick start',
-          zh: '快速入门当然不算过分的要求……',
-          hl_zh: '快速入门',
+          hl_en: 'quick',
+          zh: '一个快速的开局当然少不了……',
+          hl_zh: '快速',
           source: 'bbs.qieerxi.com'
         }]
       }) } }]
@@ -1250,8 +1293,8 @@ globalThis.fetch = async (url, options = {}) => {
 ```
 
 3. 在 `chrome.storage.local` 写入 `engine:'deepseek'`、`deepseekModel:'deepseek-chat'`、`apiKeys.deepseek` 测试 Key；
-4. 打开测试页面选中 `quick start`，悬停 trigger；
-5. 断言：请求 body 含词典 prompt / `response_format` / `scene` 对应的 prompt；气泡 `.dict` 可见、`.translation` 隐藏；音标、释义、例句、3 个发音按钮出现；`theme` 为 `light`/`dark`；
+4. 打开测试页面选中 `quick`，悬停 trigger；
+5. 断言：请求 body 含词典 prompt / `response_format` / `scene` 对应的 prompt；气泡 `.dict` 可见、`.translation` 隐藏；音标、中文释义、`other_forms`、`en_summary`、英文释义/搭配/近义词按钮、例句与发音按钮出现；`theme` 为 `light`/`dark`；
 6. 负向用例：返回非 JSON 或非法 JSON → 应回退为 `.translation` 文本，不空白；返回空 choices → `EMPTY_RESPONSE`；401 → `AUTH_ERROR`；
 7. 拉取真实 DeepSeek Key 后，再用真实 API 验证 JSON 稳定性与 token 延迟。
 
@@ -1526,18 +1569,34 @@ glasstrans:ping                  内容脚本就绪探测
 ```json
 {
   "mode": "word",
-  "entry": "quick start",
-  "phonetics": { "us": "/kwɪk stɑːrt/", "uk": "/kwɪk stɑːt/" },
+  "entry": "quick",
+  "phonetics": { "us": "/kwɪk/", "uk": "/kwɪk/" },
+  "other_forms": ["quicker", "quickest", "quicks"],
+  "en_summary": "If you are quick, you move with speed. You may be a quick runner or \"a quick study\" — if you tend to learn things quickly.",
   "definitions": [
-    { "pos": "un.", "meaning": "快速启动" },
-    { "pos": "网络", "meaning": "快速入门；快速开始" }
+    { "pos": "adj.", "meaning": "快的；迅速的" },
+    { "pos": "n.", "meaning": "指甲下的嫩肉" }
+  ],
+  "en_definitions": [
+    {
+      "pos": "adjective",
+      "meaning": "moving quickly and lightly",
+      "phrase": "quick of foot",
+      "synonyms": ["agile", "nimble", "spry", "active"]
+    },
+    {
+      "pos": "adjective",
+      "meaning": "hurried and brief",
+      "phrase": "a quick inspection",
+      "synonyms": ["fast", "speedy", "swift"]
+    }
   ],
   "examples": [
     {
       "en": "A quick start surely can't be much to ask...",
-      "hl_en": "quick start",
-      "zh": "快速入门当然不算过分的要求……",
-      "hl_zh": "快速入门",
+      "hl_en": "quick",
+      "zh": "一个快速的开局当然少不了……",
+      "hl_zh": "快速",
       "source": "bbs.qieerxi.com"
     }
   ]

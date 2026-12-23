@@ -58,9 +58,12 @@ npm run build     # 生产构建：压缩、无 sourcemap → dist/
 
 当保存的引擎为 **DeepSeek** 时，划词气泡走查词模式；其他引擎与弹窗仍返回普通译文。
 
-- 短词/短语（通常 ≤ 4 个词）→ 词典卡片：音标（美/英）、词性 + 释义、最多 3–4 条例句（英文与中文高亮词条）、来源、浏览器本地发音（Web Speech API）、复制全部内容。
+- 短词/短语（通常 ≤ 4 个词）→ 双解词典卡片：
+  - 中文侧：音标（美/英）、词性 + 中文释义；
+  - 英文侧：Other forms（比较级/最高级/复数等）、一段英文概述（en_summary）、最多 3 条英文释义（词性 pill + 英文释义 + 常见搭配短语 + 可点击的近义词）、带高亮的中英文例句与来源；
+  - 音标/例句/词条支持浏览器本地发音（Web Speech API），复制按钮复制全部中英文内容；近义词点击会直接查该词。
 - 完整句子/段落 → 普通译文卡片。
-- 请求 prompt 和 `scene` 由 background 的 `translateWithDeepSeek()` 构造；`deepseek-chat` 额外使用 `response_format: { type: 'json_object' }`，`deepseek-reasoner` 只依赖 prompt + 解析兜底。
+- 请求 prompt 和 `scene` 由 background 的 `translateWithDeepSeek()` 构造；prompt 要求 `other_forms` / `en_summary` / `en_definitions`（含 `phrase`、`synonyms`）等双解字段；`deepseek-chat` 额外使用 `response_format: { type: 'json_object' }`，`deepseek-reasoner` 只依赖 prompt + 解析兜底。
 - 返回 JSON 由 `parseStructuredResponse()` 清洗成 `structured` 字段；若模型输出不是合法 JSON，会自动回退为普通纯文本译文，不会让卡片空白。
 - 词典/例句由 DeepSeek 生成，内容仅供参考；发音使用浏览器自带语音包，不发送音频，缺少英文语音包时会提示。
 
@@ -142,8 +145,8 @@ npm run watch     # 开发：不压缩、inline sourcemap，监听 content.css /
 - Popup 与划词气泡在真实扩展环境中均已加载折射引擎；划词气泡在 ShadowRoot 内生成滤镜，网页内容被当作背景正常折射。
 - 划词卡片自定义已验证：设置页 9 个滑块写入 `bubbleGlass` 后，已打开的网页气泡立即更新宽度、最小高度、圆角、侧边内边距和滤镜参数；DSH 划词预览右上角的「调参」浮层也会实时重绘气泡。
 - 文字自适应已验证：浅色页面气泡 `data-theme="light"`、近黑文字；深色页面 `data-theme="dark"`、近白文字与浅色描边，气泡背景仍为透明玻璃。
-- DeepSeek 词典链路已用受控 mock 响应验证：background 收到 `scene: 'selection'` 后发送词典 prompt / JSON response_format，`parseStructuredResponse()` 产出 `structured`，气泡正确渲染 `.dict`、音标、释义、例句高亮与 3 个发音按钮；长句回退普通译文；失败时回退纯文本。真实 DeepSeek 输出质量需用有效 Key 实测。
-- DSH 划词预览新增「演示词典卡片」按钮；mock 对短词/短语返回 DeepSeek 风格的 `structured` 数据，对句子返回普通译文。
+- DeepSeek 词典链路已用受控 mock 响应验证：background 收到 `scene: 'selection'` 后发送词典 prompt / JSON response_format，`parseStructuredResponse()` 产出 `structured`，气泡正确渲染 `.dict`、音标、中文释义、Other forms、英文概述、英文释义/搭配/近义词、例句高亮与发音按钮；长句回退普通译文；失败时回退纯文本。真实 DeepSeek 输出质量需用有效 Key 实测。
+- DSH 划词预览与 `dist` 已验证对齐：预览的「演示词典卡片」选中 `quick`，mock 返回与真实 DeepSeek 相同结构的双解数据；在相同数据下，预览气泡与真实构建气泡的 `.dict` DOM 完全一致（HTML 长度 3452、气泡 360×462、footer `DeepSeek · DeepSeek → 简体中文`）。预览固定模拟 DeepSeek 划词；实际扩展需要选择 DeepSeek 引擎才会出现词典卡片。
 - 两个 Chip 互斥展开；`grid-template-rows` 过渡；语言选择与划词行为持久化。
 - 未配置 BYOK 显示「未配置」，点击后打开 Options。
 - 划词：默认选中后显示「译」卡片，悬停即翻译，点击同样可用；自动模式下松手直接翻译；Shadow DOM 气泡支持关闭按钮 / Esc / 页面滚动 / 点击卡片外部收起。
@@ -239,7 +242,7 @@ npm run zip       # 将 dist/ 打成项目根目录的 glasstrans.zip
 预览条可在两个视图之间切换：
 
 - **Popup**：直接加载真实的 `popup/popup.html`、`popup.css`、`popup.js`（源文件 ESM）；预览页在卡片后面画了一块模拟网页，用来演示「网页就是背景」的透明玻璃折射。
-- **划词卡片**：运行构建后的 `dist/content.js`，在示例阅读页上选中文字后悬停「译」按钮即可看到译文气泡；「演示划词卡片」展示长句译文，「演示词典卡片」展示 DeepSeek 风格的词典卡片（音标、释义、例句、发音）。
+- **划词卡片**：运行构建后的 `dist/content.js`，在示例阅读页上选中文字后悬停「译」按钮即可看到译文气泡；「演示划词卡片」展示长句译文，「演示词典卡片」选中 `quick` 展示完整的 DeepSeek 风格双解词典（中文释义 + 英文释义/搭配/近义词 + 例句 + 发音）。划词预览的 mock 固定模拟 DeepSeek 引擎；实际扩展需要配置并选中 DeepSeek 才会出现词典卡片。
 
 打开方式与行为：
 
@@ -249,7 +252,7 @@ npm run zip       # 将 dist/ 打成项目根目录的 glasstrans.zip
 - Host 侧在 DSH 内自动启动 `127.0.0.1:4310` 服务，并监听 `popup/`、`shared/`、`icons/` 与构建后的 `dist/content.js`。
 - Popup 预览仍直接使用源文件：只改 CSS 时原地替换样式表，保留输入框与面板状态；改 JS/HTML 时整页刷新。划词预览使用构建产物 `dist/content.js`：修改 `content.css`/`content.js` 后由 esbuild 重建，预览检测到 `dist/content.js` 变化后整页刷新。
 - DSH 重启后，浏览器标签页可能显示「恢复页面」，点击即可恢复实时预览。
-- 预览里的翻译和词典 JSON 都是 `preview/mock.js` 模拟的，不会请求真实翻译 API，也不会执行 `background.js`；真实 Popup 与划词行为不受影响。
+- 预览里的翻译和词典 JSON 都是 `preview/mock.js` 模拟的，不会请求真实翻译 API，也不会执行 `background.js`；划词预览固定按 DeepSeek 场景返回数据（短词 → 双解词典、整句 → 译文），因此实际扩展也需要选择 DeepSeek 才能看到相同的卡片类型与页脚。真实内容以 DeepSeek 的返回为准，预览内容为占位/mock 数据。
 - 划词预览右上角有「调参」浮层，可实时拖动 9 个玻璃参数；预览里的取值保存在 localStorage，不会修改扩展设置。
 - 服务日志在系统临时目录下的 `glasstrans-live-preview/server.log`。
 - 这个插件不包含在 Chrome 扩展构建产物中，属于本地开发辅助。
