@@ -83,7 +83,7 @@ button {
   min-height: var(--bubble-min-height, 98px);
   pointer-events: auto;
   overflow: hidden;
-  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--bubble-radius, 80px);
   background: transparent;
   box-shadow:
@@ -94,12 +94,34 @@ button {
     inset 0 -16px 38px rgba(0, 0, 0, 0.12),
     0 24px 64px rgba(0, 0, 0, 0.38),
     0 2px 8px rgba(0, 0, 0, 0.2);
-  color: rgba(9, 14, 22, 0.94);
   opacity: 1;
   transform: none;
   transform-origin: 20% 0;
   animation: gt-bubble-in 0.26s cubic-bezier(0.25, 1, 0.5, 1);
   -webkit-font-smoothing: antialiased;
+
+  /* 默认 light 主题变量 */
+  --gt-fg: rgba(9, 14, 22, 0.94);
+  --gt-fg-strong: rgba(8, 13, 21, 0.98);
+  --gt-fg-muted: rgba(9, 14, 22, 0.64);
+  --gt-fg-faint: rgba(9, 14, 22, 0.48);
+  --gt-border: rgba(9, 14, 22, 0.22);
+  --gt-border-strong: rgba(9, 14, 22, 0.34);
+  --gt-border-soft: rgba(9, 14, 22, 0.18);
+  --gt-divider: rgba(9, 14, 22, 0.12);
+  --gt-word: #0b4f8a;
+  --gt-pill: #0a7ce8;
+  --gt-pill-border: #0a7ce8;
+  --gt-highlight: #ff7a18;
+  --gt-surface: rgba(255, 255, 255, 0.56);
+  --gt-surface-hover: rgba(255, 255, 255, 0.3);
+  --gt-filter: blur(22px) saturate(1.55) brightness(1.03);
+  --gt-track: rgba(9, 14, 22, 0.24);
+  --gt-skeleton: rgba(9, 14, 22, 0.1);
+  --gt-spinner-border: rgba(9, 14, 22, 0.16);
+  --gt-spinner-top: rgba(9, 14, 22, 0.82);
+
+  color: var(--gt-fg);
 }
 
 .bubble::before {
@@ -137,9 +159,9 @@ button {
 .bubble-glass {
   z-index: 0;
   overflow: hidden;
-  background: transparent;
-  -webkit-backdrop-filter: blur(14px) saturate(1.4) brightness(1.02);
-  backdrop-filter: blur(14px) saturate(1.4) brightness(1.02);
+  background: var(--gt-surface);
+  -webkit-backdrop-filter: var(--gt-filter);
+  backdrop-filter: var(--gt-filter);
 }
 
 .glass-glint {
@@ -181,17 +203,17 @@ button {
   display: grid;
   place-items: center;
   flex: 0 0 23px;
-  border: 1px solid rgba(9, 14, 22, 0.26);
+  border: 1px solid var(--gt-border);
   border-radius: 8px;
   background: transparent;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  color: rgba(8, 13, 21, 0.94);
+  color: var(--gt-fg-strong);
   font-size: 11px;
   font-weight: 650;
 }
 
 .bubble-name {
-  color: rgba(8, 13, 21, 0.94);
+  color: var(--gt-fg-strong);
   font-size: 11.5px;
   font-weight: 640;
   letter-spacing: -0.005em;
@@ -201,10 +223,10 @@ button {
   max-width: 120px;
   overflow: hidden;
   padding: 2px 7px;
-  border: 1px solid rgba(9, 14, 22, 0.22);
+  border: 1px solid var(--gt-border);
   border-radius: 20px;
   background: transparent;
-  color: rgba(9, 14, 22, 0.78);
+  color: var(--gt-fg-muted);
   font-size: 8.5px;
   font-weight: 520;
   line-height: 1.5;
@@ -218,17 +240,17 @@ button {
   display: grid;
   place-items: center;
   flex: 0 0 25px;
-  border: 1px solid rgba(9, 14, 22, 0.18);
+  border: 1px solid var(--gt-border-soft);
   border-radius: 8px;
   background: transparent;
-  color: rgba(9, 14, 22, 0.72);
+  color: var(--gt-fg-muted);
   transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
 }
 
 .close-button:hover {
-  color: rgba(8, 13, 21, 0.96);
-  border-color: rgba(9, 14, 22, 0.32);
-  background: rgba(255, 255, 255, 0.28);
+  color: var(--gt-fg-strong);
+  border-color: var(--gt-border-strong);
+  background: var(--gt-surface-hover);
 }
 
 .close-button svg {
@@ -248,7 +270,7 @@ button {
   overscroll-behavior: contain;
   padding: 7px 15px 12px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(9, 14, 22, 0.24) transparent;
+  scrollbar-color: var(--gt-track) transparent;
 }
 
 .bubble-body::-webkit-scrollbar {
@@ -257,12 +279,12 @@ button {
 
 .bubble-body::-webkit-scrollbar-thumb {
   border-radius: 10px;
-  background: rgba(9, 14, 22, 0.22);
+  background: var(--gt-track);
 }
 
 .translation {
   margin: 0;
-  color: rgba(8, 13, 21, 0.96);
+  color: var(--gt-fg-strong);
   font-size: 13.5px;
   font-weight: 430;
   line-height: 1.72;
@@ -288,7 +310,7 @@ button {
 .dict-divider {
   height: 1px;
   margin: 2px 0;
-  background: rgba(9, 14, 22, 0.12);
+  background: var(--gt-divider);
 }
 
 .dict-head {
@@ -298,45 +320,76 @@ button {
 }
 
 .dict-word {
-  color: #0b4f8a;
+  color: var(--gt-word);
   font-size: 24px;
   font-weight: 760;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
 
+/* ===== 国旗 + 喇叭 + 音标 ===== */
 .dict-phonetics {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
-  row-gap: 4px;
-  margin-top: 2px;
-  color: rgba(9, 14, 22, 0.62);
-  font-size: 10px;
+  gap: 16px;
+  row-gap: 6px;
+  margin-top: 4px;
 }
 
 .phon-item {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  color: #0b74b8;
+  font-size: 14px;
+  line-height: 1;
+  transition: background 0.15s ease, opacity 0.15s ease;
 }
 
-.phon-label {
+.phon-item:hover {
+  background: rgba(11, 116, 184, 0.1);
+}
+
+.phon-item:active {
+  opacity: 0.75;
+}
+
+.flag-icon,
+.speaker-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
+}
+
+.flag-icon svg {
+  display: block;
+  border-radius: 1.5px;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14);
+}
+
+.speaker-icon {
+  margin-left: 1px;
 }
 
 .phon-text {
   font-family: "Lucida Sans Unicode", "Arial Unicode MS", "Noto Sans", sans-serif;
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1;
   letter-spacing: 0.01em;
-  opacity: 0.82;
+  color: inherit;
 }
 
-.speak-btn,
+.speak-btn {
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+
 .ex-speak {
-  color: #ff7a18;
+  color: var(--gt-highlight);
   font-size: 12px;
   line-height: 1;
   padding: 0 1px;
@@ -344,16 +397,16 @@ button {
   transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
-.speak-btn:hover,
 .ex-speak:hover {
   transform: scale(1.12);
   opacity: 0.85;
 }
 
+/* ===== 释义 ===== */
 .dict-defs {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   margin-top: 2px;
 }
 
@@ -361,17 +414,13 @@ button {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  color: inherit;
+  color: var(--gt-fg);
   font-size: 12px;
   line-height: 1.55;
 }
 
-.def-pos {
-  flex: 0 0 auto;
-  min-width: 30px;
-  color: inherit;
-  font-weight: 600;
-  opacity: 0.78;
+.def-row .def-pos {
+  margin-top: 1px;
 }
 
 .def-meaning {
@@ -381,19 +430,19 @@ button {
 
 /* ===== 英英区 ===== */
 .dict-forms {
-  color: rgba(9, 14, 22, 0.64);
+  color: var(--gt-fg-muted);
   font-size: 12px;
   line-height: 1.5;
 }
 
 .dict-forms strong {
-  color: rgba(9, 14, 22, 0.9);
+  color: var(--gt-fg);
   font-weight: 700;
 }
 
 .dict-en-summary {
   margin: 2px 0;
-  color: rgba(9, 14, 22, 0.86);
+  color: var(--gt-fg);
   font-size: 13px;
   line-height: 1.65;
 }
@@ -415,42 +464,142 @@ button {
   align-items: center;
   flex-wrap: wrap;
   gap: 7px;
-  color: rgba(9, 14, 22, 0.92);
+  color: var(--gt-fg);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .en-def-num {
-  color: rgba(9, 14, 22, 0.72);
+  color: var(--gt-fg-muted);
   font-size: 12.5px;
 }
 
+/* ===== 词性胶囊 ===== */
+.def-pos,
 .en-pos-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 11px;
-  border: 1.5px solid #0a7ce8;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--pos-color, var(--gt-pill-border));
   border-radius: 999px;
   background: transparent;
-  color: #0a7ce8;
-  font-size: 13px;
+  color: var(--pos-color, var(--gt-pill));
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1;
+  text-align: center;
   white-space: nowrap;
+  vertical-align: middle;
+  transform: translateY(-0.5px);
+}
+
+.def-pos {
+  flex: 0 0 auto;
+  height: 20px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.en-pos-pill {
+  height: 22px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+/* 8 种词性配色 */
+.def-pos[data-pos="noun"],
+.en-pos-pill[data-pos="noun"] {
+  --pos-color: #0fa646;
+}
+
+.def-pos[data-pos="pronoun"],
+.en-pos-pill[data-pos="pronoun"] {
+  --pos-color: #44aa02;
+}
+
+.def-pos[data-pos="adjective"],
+.en-pos-pill[data-pos="adjective"] {
+  --pos-color: #007bc4;
+}
+
+.def-pos[data-pos="adverb"],
+.en-pos-pill[data-pos="adverb"] {
+  --pos-color: #7b61ff;
+}
+
+.def-pos[data-pos="verb"],
+.en-pos-pill[data-pos="verb"] {
+  --pos-color: #cd4d03;
+}
+
+.def-pos[data-pos="preposition"],
+.en-pos-pill[data-pos="preposition"] {
+  --pos-color: #be6dcf;
+}
+
+.def-pos[data-pos="conjunction"],
+.en-pos-pill[data-pos="conjunction"] {
+  --pos-color: #cf8300;
+}
+
+.def-pos[data-pos="article"],
+.en-pos-pill[data-pos="article"] {
+  --pos-color: #ed5362;
+}
+
+/* 深色主题提亮 */
+.bubble[data-theme="dark"] .def-pos[data-pos="noun"],
+.bubble[data-theme="dark"] .en-pos-pill[data-pos="noun"] {
+  --pos-color: #34d37a;
+}
+
+.bubble[data-theme="dark"] .def-pos[data-pos="pronoun"],
+.bubble[data-theme="dark"] .en-pos-pill[data-pos="pronoun"] {
+  --pos-color: #6ed12d;
+}
+
+.bubble[data-theme="dark"] .def-pos[data-pos="adjective"],
+.bubble[data-theme="dark"] .en-pos-pill[data-pos="adjective"] {
+  --pos-color: #40aef2;
+}
+
+.bubble[data-theme="dark"] .def-pos[data-pos="adverb"],
+.bubble[data-theme="dark"] .en-pos-pill[data-pos="adverb"] {
+  --pos-color: #a08fff;
+}
+
+.bubble[data-theme="dark"] .def-pos[data-pos="verb"],
+.bubble[data-theme="dark"] .en-pos-pill[data-pos="verb"] {
+  --pos-color: #ff7d3b;
+}
+
+.bubble[data-theme="dark"] .def-pos[data-pos="preposition"],
+.bubble[data-theme="dark"] .en-pos-pill[data-pos="preposition"] {
+  --pos-color: #d592e3;
+}
+
+.bubble[data-theme="dark"] .def-pos[data-pos="conjunction"],
+.bubble[data-theme="dark"] .en-pos-pill[data-pos="conjunction"] {
+  --pos-color: #f0a92e;
+}
+
+.bubble[data-theme="dark"] .def-pos[data-pos="article"],
+.bubble[data-theme="dark"] .en-pos-pill[data-pos="article"] {
+  --pos-color: #ff7b88;
 }
 
 .en-def-meaning {
   flex: 1;
   min-width: 0;
-  color: rgba(9, 14, 22, 0.9);
+  color: var(--gt-fg);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .en-phrase {
   margin-left: 20px;
-  color: rgba(9, 14, 22, 0.86);
+  color: var(--gt-fg);
   font-size: 12.5px;
   font-style: italic;
   font-weight: 650;
@@ -459,13 +608,13 @@ button {
 
 .en-synonyms {
   margin-left: 20px;
-  color: rgba(9, 14, 22, 0.62);
+  color: var(--gt-fg-muted);
   font-size: 11.5px;
   line-height: 1.55;
 }
 
 .en-synonym {
-  color: #0a7ce8;
+  color: var(--gt-pill);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -488,7 +637,7 @@ button {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  color: inherit;
+  color: var(--gt-fg);
   font-size: 11.5px;
   line-height: 1.55;
 }
@@ -509,7 +658,7 @@ button {
 
 .ex-zh {
   margin-left: 16px;
-  color: inherit;
+  color: var(--gt-fg);
   font-size: 11.5px;
   line-height: 1.55;
   opacity: 0.9;
@@ -517,14 +666,13 @@ button {
 
 .ex-source {
   margin-left: 16px;
-  color: inherit;
+  color: var(--gt-fg-faint);
   font-size: 9.5px;
   line-height: 1.4;
-  opacity: 0.48;
 }
 
 .dict-hl {
-  color: #ff7a18;
+  color: var(--gt-highlight);
 }
 
 /* ===== loading / error ===== */
@@ -533,7 +681,7 @@ button {
   align-items: center;
   gap: 7px;
   margin-bottom: 9px;
-  color: rgba(9, 14, 22, 0.62);
+  color: var(--gt-fg-muted);
   font-size: 10px;
   font-weight: 520;
   letter-spacing: 0.02em;
@@ -542,8 +690,8 @@ button {
 .mini-spinner {
   width: 10px;
   height: 10px;
-  border: 1.2px solid rgba(9, 14, 22, 0.16);
-  border-top-color: rgba(9, 14, 22, 0.82);
+  border: 1.2px solid var(--gt-spinner-border);
+  border-top-color: var(--gt-spinner-top);
   border-radius: 50%;
   animation: gt-spin 0.7s linear infinite;
 }
@@ -553,7 +701,7 @@ button {
   margin-bottom: 7px;
   overflow: hidden;
   border-radius: 20px;
-  background: rgba(9, 14, 22, 0.1);
+  background: var(--gt-skeleton);
 }
 
 .skeleton::after {
@@ -565,13 +713,21 @@ button {
   animation: gt-shimmer 1.2s ease-in-out infinite;
 }
 
-.skeleton.s1 { width: 92%; }
-.skeleton.s2 { width: 76%; }
-.skeleton.s3 { width: 46%; }
+.skeleton.s1 {
+  width: 92%;
+}
+
+.skeleton.s2 {
+  width: 76%;
+}
+
+.skeleton.s3 {
+  width: 46%;
+}
 
 .error-message {
   margin: 0 0 9px;
-  color: rgba(8, 13, 21, 0.94);
+  color: var(--gt-fg);
   font-size: 11.5px;
   line-height: 1.55;
 }
@@ -586,24 +742,24 @@ button {
 .open-settings {
   height: 25px;
   padding: 0 10px;
-  border: 1px solid rgba(9, 14, 22, 0.2);
+  border: 1px solid var(--gt-border);
   border-radius: 8px;
   background: transparent;
-  color: rgba(8, 13, 21, 0.92);
+  color: var(--gt-fg);
   font-size: 10px;
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
 .retry:hover,
 .open-settings:hover {
-  border-color: rgba(9, 14, 22, 0.34);
-  background: rgba(255, 255, 255, 0.28);
+  border-color: var(--gt-border-strong);
+  background: var(--gt-surface-hover);
 }
 
 .open-settings {
   border-color: transparent;
   background: transparent;
-  color: rgba(8, 13, 21, 0.92);
+  color: var(--gt-fg);
 }
 
 /* ===== footer ===== */
@@ -620,7 +776,7 @@ button {
 
 .meta {
   overflow: hidden;
-  color: rgba(9, 14, 22, 0.6);
+  color: var(--gt-fg-muted);
   font-size: 8.5px;
   letter-spacing: 0.01em;
   text-overflow: ellipsis;
@@ -631,18 +787,18 @@ button {
   height: 22px;
   flex: 0 0 auto;
   padding: 0 7px;
-  border: 1px solid rgba(9, 14, 22, 0.18);
+  border: 1px solid var(--gt-border-soft);
   border-radius: 7px;
   background: transparent;
-  color: rgba(9, 14, 22, 0.76);
+  color: var(--gt-fg-muted);
   font-size: 9px;
   transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
 }
 
 .copy:hover {
-  color: rgba(8, 13, 21, 0.96);
-  border-color: rgba(9, 14, 22, 0.32);
-  background: rgba(255, 255, 255, 0.28);
+  color: var(--gt-fg-strong);
+  border-color: var(--gt-border-strong);
+  background: var(--gt-surface-hover);
 }
 
 @keyframes gt-trigger-in {
@@ -657,6 +813,7 @@ button {
     opacity: 0;
     transform: translateY(5px) scale(0.985);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -673,6 +830,7 @@ button {
   from {
     transform: translateX(-120%);
   }
+
   to {
     transform: translateX(350%);
   }
@@ -680,115 +838,38 @@ button {
 
 /* ===== dark theme ===== */
 .bubble[data-theme="dark"] {
-  color: rgba(247, 250, 255, 0.94);
+  color: var(--gt-fg);
+  --gt-fg: rgba(247, 250, 255, 0.95);
+  --gt-fg-strong: rgba(255, 255, 255, 1);
+  --gt-fg-muted: rgba(228, 238, 252, 0.74);
+  --gt-fg-faint: rgba(228, 238, 252, 0.52);
+  --gt-border: rgba(255, 255, 255, 0.22);
+  --gt-border-strong: rgba(255, 255, 255, 0.38);
+  --gt-border-soft: rgba(255, 255, 255, 0.16);
+  --gt-divider: rgba(255, 255, 255, 0.14);
+  --gt-word: #8fd1ff;
+  --gt-pill: #7cc4ff;
+  --gt-pill-border: #5ab0ff;
+  --gt-highlight: #ff9b4a;
+  --gt-surface: rgba(16, 18, 24, 0.62);
+  --gt-surface-hover: rgba(255, 255, 255, 0.14);
+  --gt-filter: blur(22px) saturate(1.45) brightness(0.92);
+  --gt-track: rgba(255, 255, 255, 0.22);
+  --gt-skeleton: rgba(255, 255, 255, 0.14);
+  --gt-spinner-border: rgba(255, 255, 255, 0.2);
+  --gt-spinner-top: rgba(255, 255, 255, 0.85);
 }
 
-.bubble[data-theme="dark"] .dict-word {
-  color: #8fd1ff;
+.bubble[data-theme="dark"] .phon-item {
+  color: #6cc4ff;
 }
 
-.bubble[data-theme="dark"] .dict-phonetics {
-  color: rgba(228, 238, 252, 0.72);
+.bubble[data-theme="dark"] .phon-item:hover {
+  background: rgba(108, 196, 255, 0.14);
 }
 
-.bubble[data-theme="dark"] .phon-text {
-  color: rgba(228, 238, 252, 0.78);
-}
-
-.bubble[data-theme="dark"] .dict-divider {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.bubble[data-theme="dark"] .dict-forms {
-  color: rgba(228, 238, 252, 0.66);
-}
-
-.bubble[data-theme="dark"] .dict-forms strong {
-  color: rgba(247, 250, 255, 0.94);
-}
-
-.bubble[data-theme="dark"] .dict-en-summary {
-  color: rgba(240, 246, 255, 0.9);
-}
-
-.bubble[data-theme="dark"] .en-def-line,
-.bubble[data-theme="dark"] .en-def-meaning {
-  color: rgba(247, 250, 255, 0.94);
-}
-
-.bubble[data-theme="dark"] .en-def-num {
-  color: rgba(228, 238, 252, 0.68);
-}
-
-.bubble[data-theme="dark"] .en-pos-pill {
-  border-color: #5ab0ff;
-  color: #7cc4ff;
-}
-
-.bubble[data-theme="dark"] .en-phrase {
-  color: rgba(240, 246, 255, 0.9);
-}
-
-.bubble[data-theme="dark"] .en-synonyms {
-  color: rgba(228, 238, 252, 0.66);
-}
-
-.bubble[data-theme="dark"] .en-synonym {
-  color: #7cc4ff;
-}
-
-.bubble[data-theme="dark"] .bubble-name,
-.bubble[data-theme="dark"] .bubble-mark,
-.bubble[data-theme="dark"] .translation,
-.bubble[data-theme="dark"] .loading-title,
-.bubble[data-theme="dark"] .error-message,
-.bubble[data-theme="dark"] .retry,
-.bubble[data-theme="dark"] .open-settings {
-  color: rgba(247, 250, 255, 0.94);
-}
-
-.bubble[data-theme="dark"] .lang-pill,
-.bubble[data-theme="dark"] .close-button,
-.bubble[data-theme="dark"] .copy,
-.bubble[data-theme="dark"] .meta {
-  color: rgba(228, 238, 252, 0.74);
-}
-
-.bubble[data-theme="dark"] .bubble-mark,
-.bubble[data-theme="dark"] .lang-pill,
-.bubble[data-theme="dark"] .close-button,
-.bubble[data-theme="dark"] .copy,
-.bubble[data-theme="dark"] .retry {
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
-.bubble[data-theme="dark"] .close-button:hover,
-.bubble[data-theme="dark"] .copy:hover,
-.bubble[data-theme="dark"] .retry:hover,
-.bubble[data-theme="dark"] .open-settings:hover {
-  color: rgba(255, 255, 255, 0.98);
-  border-color: rgba(255, 255, 255, 0.38);
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.bubble[data-theme="dark"] .bubble-body {
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
-}
-
-.bubble[data-theme="dark"] .bubble-body::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.bubble[data-theme="dark"] .mini-spinner {
-  border-color: rgba(255, 255, 255, 0.2);
-  border-top-color: rgba(255, 255, 255, 0.85);
-}
-
-.bubble[data-theme="dark"] .skeleton {
-  background: rgba(255, 255, 255, 0.14);
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+@media (prefers-reduced-transparency: reduce),
+(prefers-contrast: more) {
   .bubble-glass,
   .glass-glint {
     display: none;

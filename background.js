@@ -178,14 +178,14 @@ async function getEngineStatuses(settings, keys) {
     [ENGINE_IDS.DEEPL]: Boolean(String(keys.deepl || '').trim()),
     [ENGINE_IDS.DEEPSEEK]: Boolean(
       String(keys.deepseek || '').trim() &&
-        DEEPSEEK_MODELS.some((model) => model.id === settings.deepseekModel) &&
-        deepseekPermission
+      DEEPSEEK_MODELS.some((model) => model.id === settings.deepseekModel) &&
+      deepseekPermission
     ),
     [ENGINE_IDS.OPENAI]: Boolean(
       String(keys.openaiCompatible || '').trim() &&
-        openaiBaseUrl &&
-        String(settings.openaiModel || '').trim() &&
-        openaiPermission
+      openaiBaseUrl &&
+      String(settings.openaiModel || '').trim() &&
+      openaiPermission
     ),
   };
 }
@@ -723,9 +723,9 @@ function parseStructuredResponse(raw) {
         structured.mode === 'sentence'
           ? structured.translation
           : structured.definitions[0]?.meaning ||
-            structured.examples[0]?.zh ||
-            structured.entry ||
-            '';
+          structured.examples[0]?.zh ||
+          structured.entry ||
+          '';
       return { translation, structured };
     }
   } catch {
@@ -749,8 +749,8 @@ const SELECTION_DICTIONARY_PROMPT = `你是英汉双解词典与例句引擎。�
   "other_forms": ["quicker", "quickest", "quicks"],
   "en_summary": "If you are quick, you move with speed. You may be a quick runner or \\"a quick study\\" — if you tend to learn things quickly.",
   "definitions": [
-    { "pos": "adj.", "meaning": "快的；迅速的" },
-    { "pos": "n.", "meaning": "指甲下的嫩肉" }
+    { "pos": "adjective", "meaning": "快的；迅速的" },
+    { "pos": "noun", "meaning": "指甲下的嫩肉" }
   ],
   "en_definitions": [
     {
@@ -788,9 +788,9 @@ const SELECTION_DICTIONARY_PROMPT = `你是英汉双解词典与例句引擎。�
 2. phonetics 必须同时提供 us 和 uk；无法确定时给空字符串，但不要省略字段。
 3. other_forms 填常见屈折/派生形式（比较级、最高级、复数、第三人称单数等），最多 5 个；没有则返回 []。
 4. en_summary 用 1–3 句英文解释词条核心含义，像 Vocabulary.com 的概述，不要分点。
-5. definitions 最多 4 项，pos 用简短标签（如 n.、v.、adj.、un.、网络）。
+5. definitions 最多 4 项；pos 必须是以下 8 个完整英文词性之一：noun、pronoun、adjective、adverb、verb、preposition、conjunction、article；不要缩写，不要用中文或“网络”等标签。
 6. en_definitions 最多 3 项：
-   - pos 用完整英文词性（adjective、noun、verb、adverb），不要缩写；
+   - pos 必须是以下 8 个完整英文词性之一：noun、pronoun、adjective、adverb、verb、preposition、conjunction、article；不要缩写；
    - meaning 用简短英文释义；
    - phrase 给一个常见搭配或短语，不带引号，前端会加斜体引号；没有则留空字符串；
    - synonyms 给 2–4 个英文近义词数组，没有则 []。
@@ -836,9 +836,9 @@ async function translateWithDeepSeek(text, targetLanguage, settings, keys, scene
     messages: isReasoner
       ? [{ role: 'user', content: `${systemPrompt}\n\nText to translate:\n${text}` }]
       : [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: text },
-        ],
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: text },
+      ],
   };
 
   if (!isReasoner) payload.temperature = 0.2;
@@ -1008,9 +1008,9 @@ function handleTranslateMessage(message, sendResponse) {
         error instanceof TranslationError
           ? error
           : new TranslationError('翻译失败，请稍后重试。', {
-              code: 'UNKNOWN_ERROR',
-              retryable: true,
-            });
+            code: 'UNKNOWN_ERROR',
+            retryable: true,
+          });
       sendResponse({
         success: false,
         error: {
@@ -1091,11 +1091,11 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       type: MESSAGE.TRANSLATE_SELECTION,
       text: text.slice(0, MAX_TEXT_LENGTH),
     })
-    .catch(() => {});
+    .catch(() => { });
 });
 
 chrome.runtime.onInstalled.addListener(() => {
-  initializeDefaults().catch(() => {});
+  initializeDefaults().catch(() => { });
   ensureContextMenu();
 });
 
@@ -1103,4 +1103,4 @@ chrome.runtime.onStartup.addListener(() => {
   ensureContextMenu();
 });
 
-initializeDefaults().catch(() => {});
+initializeDefaults().catch(() => { });

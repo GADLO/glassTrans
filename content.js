@@ -28,6 +28,44 @@ import './shared/liquid-glass-web.js';
     'INVALID_CONFIG',
   ]);
 
+  const US_FLAG_SVG = `
+<svg viewBox="0 0 20 14" width="18" height="12.6" aria-hidden="true">
+  <rect width="20" height="14" fill="#fff"/>
+  <g fill="#d80027">
+    <rect width="20" height="1.08"/>
+    <rect y="2.15" width="20" height="1.08"/>
+    <rect y="4.31" width="20" height="1.08"/>
+    <rect y="6.46" width="20" height="1.08"/>
+    <rect y="8.62" width="20" height="1.08"/>
+    <rect y="10.77" width="20" height="1.08"/>
+    <rect y="12.92" width="20" height="1.08"/>
+  </g>
+  <rect width="8.5" height="7.54" fill="#0052b4"/>
+  <g fill="#fff">
+    <circle cx="1.5" cy="1.4" r="0.55"/><circle cx="4.25" cy="1.4" r="0.55"/><circle cx="7" cy="1.4" r="0.55"/>
+    <circle cx="2.87" cy="2.5" r="0.55"/><circle cx="5.62" cy="2.5" r="0.55"/>
+    <circle cx="1.5" cy="3.6" r="0.55"/><circle cx="4.25" cy="3.6" r="0.55"/><circle cx="7" cy="3.6" r="0.55"/>
+    <circle cx="2.87" cy="4.7" r="0.55"/><circle cx="5.62" cy="4.7" r="0.55"/>
+    <circle cx="1.5" cy="5.8" r="0.55"/><circle cx="4.25" cy="5.8" r="0.55"/><circle cx="7" cy="5.8" r="0.55"/>
+  </g>
+</svg>`;
+
+  const UK_FLAG_SVG = `
+<svg viewBox="0 0 20 14" width="18" height="12.6" aria-hidden="true">
+  <rect width="20" height="14" fill="#012169"/>
+  <path d="M0 0L20 14M20 0L0 14" stroke="#fff" stroke-width="2.8"/>
+  <path d="M0 0L8.5 5.95M20 0L11.5 5.95M0 14L8.5 8.05M20 14L11.5 8.05" stroke="#c8102e" stroke-width="1.1"/>
+  <path d="M10 0V14M0 7H20" stroke="#fff" stroke-width="4.6"/>
+  <path d="M10 0V14M0 7H20" stroke="#c8102e" stroke-width="2.8"/>
+</svg>`;
+
+  const SPEAKER_SVG = `
+<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+  <path d="M3 9v6h4l5 4.5V4.5L7 9H3z" fill="currentColor"/>
+  <path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  <path d="M18.4 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</svg>`;
+
   const BUBBLE_GLASS_DEFAULTS = {
     width: 360,
     height: 98,
@@ -69,6 +107,7 @@ import './shared/liquid-glass-web.js';
     host: null,
     shadow: null,
     ui: null,
+    resizeObserver: null,
     phase: 'closed',
     currentText: '',
     anchor: null,
@@ -216,32 +255,49 @@ import './shared/liquid-glass-web.js';
     if (!bubble) return 'light';
     const rect = bubble.getBoundingClientRect();
     if (!rect.width || !rect.height) return 'light';
-    const xs = [0.5, 0.25, 0.75, 0.3, 0.7];
-    const ys = [0.5, 0.32, 0.32, 0.72, 0.72];
+
+    const xs = [0.15, 0.5, 0.85];
+    const ys = [0.15, 0.5, 0.85];
     const samples = [];
-    for (let index = 0; index < xs.length; index += 1) {
-      const x = Math.min(window.innerWidth - 1, Math.max(0, rect.left + rect.width * xs[index]));
-      const y = Math.min(window.innerHeight - 1, Math.max(0, rect.top + rect.height * ys[index]));
-      const luminance = luminanceAtPoint(x, y);
-      if (luminance !== null) samples.push(luminance);
+    let unknownCount = 0;
+
+    for (const ry of ys) {
+      for (const rx of xs) {
+        const x = Math.min(window.innerWidth - 1, Math.max(0, rect.left + rect.width * rx));
+        const y = Math.min(window.innerHeight - 1, Math.max(0, rect.top + rect.height * ry));
+        const luminance = luminanceAtPoint(x, y);
+        if (luminance === null) unknownCount += 1;
+        else samples.push(luminance);
+      }
     }
-    let luminance;
-    if (samples.length) {
-      samples.sort((a, b) => a - b);
-      luminance = samples[Math.floor(samples.length / 2)];
-    } else {
-      luminance = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 0.16 : 0.9;
-    }
-    return luminance > 0.52 ? 'light' : 'dark';
+
+    if (!samples.length || unknownCount >= 5) return 'dark';
+
+    samples.sort((a, b) => a - b);
+    const min = samples[0];
+    const max = samples[samples.length - 1];
+    const median = samples[Math.floor(samples.length / 2)];
+    const avg = samples.reduce((sum, v) => sum + v, 0) / samples.length;
+
+    if (max - min > 0.45) return 'dark';
+    if (avg > 0.66 && median > 0.62 && min > 0.35) return 'light';
+    return 'dark';
   }
+
+  let themeRaf = 0;
 
   function updateBubbleTheme() {
     const bubble = state.ui?.bubble;
     if (!bubble) return;
-    const reducedTransparency =
-      window.matchMedia?.('(prefers-reduced-transparency: reduce)').matches ||
-      window.matchMedia?.('(prefers-contrast: more)').matches;
-    bubble.dataset.theme = reducedTransparency ? 'light' : inferBubbleTheme();
+
+    if (themeRaf) cancelAnimationFrame(themeRaf);
+    themeRaf = requestAnimationFrame(() => {
+      themeRaf = 0;
+      const reducedTransparency =
+        window.matchMedia?.('(prefers-reduced-transparency: reduce)').matches ||
+        window.matchMedia?.('(prefers-contrast: more)').matches;
+      bubble.dataset.theme = reducedTransparency ? 'light' : inferBubbleTheme();
+    });
   }
 
   function applySelectionMode(value) {
@@ -488,6 +544,15 @@ import './shared/liquid-glass-web.js';
     state.host = host;
     state.shadow = shadow;
     state.ui = ui;
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        if (state.phase === 'closed' || !state.ui || state.ui.bubble.hidden) return;
+        updateBubbleTheme();
+      });
+      ro.observe(ui.bubble);
+      state.resizeObserver = ro;
+    }
   }
 
   function isInsideUi(event) {
@@ -791,7 +856,7 @@ import './shared/liquid-glass-web.js';
 
     if (!voice && ttsState.voices.length) {
       console.warn(`[glassTrans] 没有可用的 ${targetLang} 英文语音包`);
-      const btn = state.ui?.dict?.querySelector(`.speak-btn[data-accent="${accent}"]`);
+      const btn = state.ui?.dict?.querySelector(`.phon-item[data-accent="${accent}"]`);
       if (btn) {
         const oldTitle = btn.title;
         btn.title = '缺少英文语音包';
@@ -815,6 +880,20 @@ import './shared/liquid-glass-web.js';
     } catch (error) {
       console.warn('[glassTrans] speechSynthesis failed', error);
     }
+  }
+
+  function normalizePos(pos) {
+    const raw = String(pos || '').trim().toLowerCase().replace(/\.$/, '');
+    if (!raw) return 'other';
+    if (raw === 'adv' || raw.includes('adverb')) return 'adverb';
+    if (raw === 'adj' || raw.includes('adjective')) return 'adjective';
+    if (raw === 'pron' || raw.includes('pronoun')) return 'pronoun';
+    if (raw === 'n' || raw.includes('noun')) return 'noun';
+    if (raw === 'v' || raw.includes('verb')) return 'verb';
+    if (raw === 'prep' || raw.includes('preposition')) return 'preposition';
+    if (raw === 'conj' || raw.includes('conjunction')) return 'conjunction';
+    if (raw === 'art' || raw.includes('article')) return 'article';
+    return 'other';
   }
 
   function formatPhonetic(value) {
@@ -841,30 +920,33 @@ import './shared/liquid-glass-web.js';
 
     const phoneticsHtml = `
       <div class="dict-phonetics">
-        <span class="phon-item">
-          <span class="phon-label">美国:</span>
+        <button class="phon-item speak-btn" type="button" data-accent="us"
+          title="${escapeHtml(usPhonetic || '美式发音')}" aria-label="播放美式发音">
+          <span class="flag-icon">${US_FLAG_SVG}</span>
+          <span class="speaker-icon">${SPEAKER_SVG}</span>
           ${usPhonetic ? `<span class="phon-text">${escapeHtml(usPhonetic)}</span>` : ''}
-          <button class="speak-btn" type="button" data-accent="us"
-            title="${escapeHtml(usPhonetic || '美式发音')}" aria-label="播放美式发音">🔊</button>
-        </span>
-        <span class="phon-item">
-          <span class="phon-label">英国:</span>
+        </button>
+        <button class="phon-item speak-btn" type="button" data-accent="uk"
+          title="${escapeHtml(ukPhonetic || '英式发音')}" aria-label="播放英式发音">
+          <span class="flag-icon">${UK_FLAG_SVG}</span>
+          <span class="speaker-icon">${SPEAKER_SVG}</span>
           ${ukPhonetic ? `<span class="phon-text">${escapeHtml(ukPhonetic)}</span>` : ''}
-          <button class="speak-btn" type="button" data-accent="uk"
-            title="${escapeHtml(ukPhonetic || '英式发音')}" aria-label="播放英式发音">🔊</button>
-        </span>
+        </button>
       </div>
     `;
 
     const defsHtml = definitions.length
       ? `<div class="dict-defs">${definitions
-          .map(
-            (def) => `
-              <div class="def-row">
-                <span class="def-pos">${escapeHtml(def.pos || '')}</span>
-                <span class="def-meaning">${escapeHtml(def.meaning || '')}</span>
-              </div>`
-          )
+          .map((def) => {
+            const posHtml = def.pos
+              ? `<span class="def-pos" data-pos="${normalizePos(def.pos)}">${escapeHtml(def.pos)}</span>`
+              : '';
+            return `
+          <div class="def-row">
+            ${posHtml}
+            <span class="def-meaning">${escapeHtml(def.meaning || '')}</span>
+          </div>`;
+          })
           .join('')}</div>`
       : '';
 
@@ -882,7 +964,7 @@ import './shared/liquid-glass-web.js';
       ? `<div class="en-def-list">${enDefinitions
           .map((def, index) => {
             const posHtml = def.pos
-              ? `<span class="en-pos-pill">${escapeHtml(def.pos)}</span>`
+              ? `<span class="en-pos-pill" data-pos="${normalizePos(def.pos)}">${escapeHtml(def.pos)}</span>`
               : '';
             const phraseHtml = def.phrase
               ? `<div class="en-phrase">“${escapeHtml(def.phrase)}”</div>`
@@ -924,7 +1006,7 @@ import './shared/liquid-glass-web.js';
                 <div class="ex-en">
                   <span class="ex-num">${index + 1}.</span>
                   <span class="ex-text">${enHtml}</span>
-                  <button class="ex-speak" type="button" data-index="${index}" aria-label="播放例句">🔊</button>
+                  <button class="ex-speak" type="button" data-index="${index}" aria-label="播放例句"><span class="speaker-icon">${SPEAKER_SVG}</span></button>
                 </div>
                 <div class="ex-zh">${zhHtml}</div>
                 ${sourceHtml}
@@ -940,6 +1022,7 @@ import './shared/liquid-glass-web.js';
           ${phoneticsHtml}
         </div>
         ${defsHtml}
+        ${examplesHtml}
       </div>
 
       <div class="dict-divider"></div>
@@ -948,11 +1031,10 @@ import './shared/liquid-glass-web.js';
         ${otherFormsHtml}
         ${enSummaryHtml}
         ${enDefsHtml}
-        ${examplesHtml}
       </div>
     `;
 
-    ui.dict.querySelectorAll('.speak-btn').forEach((button) => {
+    ui.dict.querySelectorAll('.phon-item').forEach((button) => {
       button.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();

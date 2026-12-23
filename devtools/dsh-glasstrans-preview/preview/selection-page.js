@@ -30,13 +30,20 @@
       selection.removeAllRanges();
       selection.addRange(range);
 
-      // The content script observes document mouseup to raise its trigger.
+      // The content script observes document mouseup to raise its trigger and
+      // now anchors the result card near the release point. Synthetic mouseup
+      // events default to (0, 0), which would pin the card to the viewport
+      // corner; use the end of the selected range so the demo matches what a
+      // real mouse selection produces.
+      const release = element.getBoundingClientRect();
       document.dispatchEvent(
         new MouseEvent('mouseup', {
           bubbles: true,
           cancelable: true,
           view: window,
           button: 0,
+          clientX: release.right - 4,
+          clientY: release.bottom - 4,
         })
       );
 
